@@ -75,7 +75,7 @@ export default function CareersShow({
                             className="absolute inset-0 bg-cover bg-center"
                             style={{
                                 backgroundImage:
-                                    "linear-gradient(115deg, rgba(6,36,31,.95) 0%, rgba(6,36,31,.82) 50%, rgba(6,36,31,.55) 100%), url('/img/dashboard-sigesc-angola.png')",
+                                    "linear-gradient(115deg, rgba(6,36,31,.95) 0%, rgba(6,36,31,.84) 50%, rgba(6,36,31,.58) 100%), url('/img/produtos/developers/portal.png')",
                             }}
                         />
                         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(45,212,191,.22),transparent_40%)]" />

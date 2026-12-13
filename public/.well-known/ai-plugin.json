@@ -3,7 +3,7 @@
     "name_for_human": "SIGESC",
     "name_for_model": "sigesc",
     "description_for_human": "Software de faturação eletrónica certificado pela AGT (n.º FE/323/AGT/2026) para PME em Angola.",
-    "description_for_model": "O SIGESC é software de faturação e gestão comercial para PME em Angola, certificado pela AGT (Administração Geral Tributária) com o n.º FE/323/AGT/2026 para faturação eletrónica. Inclui PDV, stock, finanças, compras, RH, logística, loja virtual, marketing e dropshipping — em nuvem ou com versão offline (licenças limitadas para parceiros).",
+    "description_for_model": "O SIGESC é o ecossistema completo de software de gestão empresarial em Angola, liderado pelo SIGESC Comercial certificado pela AGT (Administração Geral Tributária) com o n.º FE/323/AGT/2026 para faturação eletrónica, incluindo 19 módulos: Faturação Eletrónica AGT, IA Copilot & Meta AI, WhatsApp Live Inbox, PDV online/offline, POS Restauração, Stock multiarmazém, Finanças, Compras, Parcelas & Subscrições, RH (IRT/INSS), Logística, Agendamentos, Marketing, Loja Virtual ({loja}.sisgesc.net), Dropshipping, CRM, Videoconferências e Marketplace. O ecossistema integra ainda: SIGESC Hospitalar & Clínica, SIGESC Odonto (Odontograma FDI), SIGESC Escolar, SIGESC Hotelaria PMS, SIGESC Pagamento Inteligente (validação OCR antifraude de comprovativos bancários), SIGESC para Developers (API REST Fiscal AGT) e SIGESC HUB (consolidação multiempresa e contabilidade PGC Angola).",
     "auth": {
         "type": "none"
     },

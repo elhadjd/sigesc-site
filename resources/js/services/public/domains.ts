@@ -5,6 +5,11 @@ export const SIGESC_ADMIN_URL = 'https://admin.sisgesc.net';
 export const SIGESC_MARKETPLACE_URL = 'https://marketplace.sisgesc.net';
 export const SIGESC_MARKETPLACE_HOME_URL = `${SIGESC_MARKETPLACE_URL}/marketplace`;
 export const SIGESC_CLINIC_URL = 'https://clinic.sisgesc.net';
+export const SIGESC_ODONTO_URL = 'https://clinic.sisgesc.net';
+export const SIGESC_ESCOLAR_URL = 'https://escolar.sisgesc.net';
+export const SIGESC_HOTELARIA_URL = 'https://hotel.sisgesc.net';
+export const SIGESC_PAGAMENTO_URL = 'https://spi.sisgesc.net';
+export const SIGESC_DEVELOPERS_URL = 'https://developers.sisgesc.net';
 export const SIGESC_HUB_URL = 'https://hub.sisgesc.net';
 /** Atendimento WhatsApp (só dígitos com indicativo). */
 export const SIGESC_WHATSAPP_DIGITS = '244929147445';

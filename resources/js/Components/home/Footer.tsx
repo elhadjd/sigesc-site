@@ -1,278 +1,398 @@
-import React from 'react';
-import { AiFillInstagram, AiFillYoutube, AiOutlineContacts, AiOutlineMail } from 'react-icons/ai';
-import { BiLogIn, BiLogoTiktok, BiStore, BiTag } from 'react-icons/bi';
-import { BsBuilding, BsCash, BsFacebook, BsPhone } from 'react-icons/bs';
-import { FaDownload, FaUsers } from 'react-icons/fa';
+import React, { useState } from 'react';
+import axios from 'axios';
+import {
+    AiFillInstagram,
+    AiFillYoutube,
+    AiOutlineMail,
+} from 'react-icons/ai';
+import { BiLogoTiktok } from 'react-icons/bi';
+import { BsFacebook, BsPhone } from 'react-icons/bs';
 import { Link } from '@inertiajs/react';
-import { useLoggedUser } from '@/contexts/loggedUser';
 import ChatComponent from '@/ui/chat';
+import CookieConsentBanner from '@/Components/privacy/CookieConsentBanner';
+import { trackEvent } from '@/services/analytics';
+import { ecosystemProducts } from '@/services/public/veriables';
 import {
     SIGESC_ADMIN_LOGIN_URL,
     SIGESC_ADMIN_URL,
     SIGESC_AGT_CERT_LABEL,
     SIGESC_AGT_CERT_NUMBER,
     SIGESC_GETTING_STARTED_URL,
+    SIGESC_WHATSAPP_DISPLAY,
 } from '@/services/public/domains';
 
 export default function FooterComponent() {
-    const { local } = useLoggedUser();
+    const [newsletterEmail, setNewsletterEmail] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+    const [feedback, setFeedback] = useState<{
+        type: 'ok' | 'err';
+        text: string;
+    } | null>(null);
+
+    const handleNewsletterSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const email = newsletterEmail.trim();
+        if (!email) return;
+
+        setSubmitting(true);
+        setFeedback(null);
+        try {
+            await axios.post('/newsletter/new-email', { email });
+            trackEvent('newsletter_subscribe', { method: 'footer_form' });
+            setNewsletterEmail('');
+            setFeedback({
+                type: 'ok',
+                text: 'Subscrição confirmada! Obrigado por acompanhar o SIGESC.',
+            });
+        } catch (err: any) {
+            const msg =
+                err?.response?.data?.message ||
+                'Verifique o endereço de email ou tente novamente.';
+            setFeedback({ type: 'err', text: msg });
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
     return (
-        <footer className="bg-white border-t border-gray-100 pt-12 pb-8">
+        <footer className="border-t border-slate-200 bg-white pt-14 pb-10 text-slate-700">
             <ChatComponent />
+            <CookieConsentBanner />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
-                    {/* Company Info */}
-                    <div className="lg:pr-6">
-                        <Link href={``} className="inline-block mb-4">
-                            <div className="flex items-center space-x-2">
-                                <div className="bg-blue-500 p-2 rounded-lg">
-                                    <span className="text-white font-bold text-xl">S</span>
-                                </div>
-                                <span className="text-xl font-bold text-gray-900">IGESC</span>
-                            </div>
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+                    {/* Brand & AGT Seal */}
+                    <div className="lg:col-span-4 lg:pr-6">
+                        <Link href="/" className="inline-flex items-center gap-2">
+                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#00a5cf] text-lg font-bold text-white">
+                                S
+                            </span>
+                            <span className="text-xl font-bold tracking-tight text-slate-900">
+                                IGESC
+                            </span>
                         </Link>
-                        <p className="text-gray-600 mb-6 leading-relaxed text-sm">
-                            Transformando a gestão comercial com tecnologia inovadora e soluções inteligentes para o seu negócio.
+                        <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                            Ecossistema completo de software empresarial, faturação eletrónica certificada pela AGT, saúde, educação, hotelaria, validação antifraude e contabilidade para Angola.
                         </p>
 
-                        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-800">
+                        <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-900">
                                 {SIGESC_AGT_CERT_LABEL}
                             </p>
-                            <p className="mt-0.5 font-mono text-sm font-bold tracking-wider text-[#0b3d91]">
+                            <p className="mt-0.5 font-mono text-sm font-bold tracking-wider text-[#072030]">
                                 {SIGESC_AGT_CERT_NUMBER}
                             </p>
                         </div>
 
-                        <div className="space-y-2 mb-6">
-                            <div className="flex items-center space-x-3 text-gray-600">
-                                <BsPhone className="text-blue-500" />
-                                <span className="text-sm">+244 929147445</span>
+                        <div className="mt-5 space-y-2 text-sm text-slate-600">
+                            <div className="flex items-center gap-2.5">
+                                <BsPhone className="text-[#00a5cf]" />
+                                <span>{SIGESC_WHATSAPP_DISPLAY}</span>
                             </div>
-                            <div className="flex items-center space-x-3 text-gray-600">
-                                <AiOutlineMail className="text-blue-500" />
-                                <span className="text-sm">comercial.sigesc@gmail.com</span>
+                            <div className="flex items-center gap-2.5">
+                                <AiOutlineMail className="text-[#00a5cf]" />
+                                <span>comercial.sigesc@gmail.com</span>
                             </div>
                         </div>
 
-                        <div className="flex space-x-3">
-                            <a href="https://www.facebook.com/Sisgesc" target="_blank" rel="noopener noreferrer"
-                                className="p-2 text-gray-500 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all duration-300">
+                        <div className="mt-5 flex items-center gap-2">
+                            <a
+                                href="https://www.facebook.com/Sisgesc"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Facebook SIGESC"
+                                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-[#00a5cf]"
+                            >
                                 <BsFacebook className="text-lg" />
                             </a>
-                            <a href="https://www.tiktok.com/@sigesc" target="_blank" rel="noopener noreferrer"
-                                className="p-2 text-gray-500 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all duration-300">
+                            <a
+                                href="https://www.tiktok.com/@sigesc"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="TikTok SIGESC"
+                                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-[#00a5cf]"
+                            >
                                 <BiLogoTiktok className="text-lg" />
                             </a>
-                            <a href="https://www.instagram.com/leonardo_vandunen/" target="_blank" rel="noopener noreferrer"
-                                className="p-2 text-gray-500 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all duration-300">
+                            <a
+                                href="https://www.instagram.com/sigesc_ao/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram SIGESC"
+                                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-[#00a5cf]"
+                            >
                                 <AiFillInstagram className="text-lg" />
                             </a>
-                            <a href="https://www.youtube.com/@sigescTech" target="_blank" rel="noopener noreferrer"
-                                className="p-2 text-gray-500 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all duration-300">
+                            <a
+                                href="https://www.youtube.com/@sigescTech"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="YouTube SIGESC"
+                                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-[#00a5cf]"
+                            >
                                 <AiFillYoutube className="text-lg" />
                             </a>
                         </div>
                     </div>
 
-                    {/* Quick Links */}
-                    <div>
-                        <h4 className="text-lg font-semibold mb-5 text-gray-900">Links Rápidos</h4>
-                        <ul className="space-y-3">
+                    {/* Ecossistema SIGESC (8 Products) */}
+                    <div className="lg:col-span-3">
+                        <h4 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
+                            Ecossistema SIGESC
+                        </h4>
+                        <ul className="mt-4 space-y-2.5 text-sm">
+                            {ecosystemProducts.map((prod) => (
+                                <li key={prod.slug}>
+                                    <Link
+                                        href={prod.href}
+                                        className="text-slate-600 transition hover:text-[#00a5cf]"
+                                    >
+                                        {prod.name}
+                                    </Link>
+                                </li>
+                            ))}
                             <li>
-                                <Link href="/blog/posts" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">Blog</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/calculadoras" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">Calculadoras fiscais</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/gerador-de-fatura" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">Criar fatura online</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/gerador-de-codigo-barras" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">QR e código de barras</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/modelos-de-fatura" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">Modelos de fatura</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/pergunte-ao-especialista" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">Pergunte ao Especialista</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/contact" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <AiOutlineContacts className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Contato</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href={route('download-page')} className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <FaDownload className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Downloads</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <a href="https://store.sisgesc.net" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <BiStore className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Loja</span>
-                                </a>
-                            </li>
-                            <li>
-                                <Link href="/prices" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <BiTag className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Lista de Preço</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/produtos" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">Produtos · Hospitalar e HUB</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/produtos/hospitalar" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">SIGESC Hospitalar</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/produtos/hub" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">SIGESC HUB</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/parceria" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <FaUsers className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Parceria · 40.000 Kz/mês</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/carreiras" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">Carreiras · Vagas SIGESC</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/sobre" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <span className="text-sm">Sobre o SIGESC</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/payments" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <BsCash className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Pagamentos</span>
+                                <Link
+                                    href="/produtos"
+                                    className="font-semibold text-[#072030] hover:text-[#00a5cf]"
+                                >
+                                    Ver catálogo completo →
                                 </Link>
                             </li>
                         </ul>
                     </div>
 
-                    {/* Account Links */}
-                    <div>
-                        <h4 className="text-lg font-semibold mb-5 text-gray-900">Sua Conta</h4>
-                        <ul className="space-y-3">
+                    {/* Novos Módulos & Soluções */}
+                    <div className="lg:col-span-3">
+                        <h4 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
+                            Módulos em Destaque
+                        </h4>
+                        <ul className="mt-4 space-y-2.5 text-sm">
+                            <li>
+                                <Link
+                                    href="/modules/faturacao-eletronica-agt"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    Faturação Eletrónica AGT
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/inteligencia-artificial"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    IA Copilot & Agente Meta AI
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/whatsapp-e-omnicanal"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    WhatsApp Live Inbox
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/restaurantes"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    POS Restauração & Cozinha
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/faturas-parceladas-e-subscricoes"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    Faturas Parceladas & Avenças
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/ponto-de-venda"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    Ponto de Venda (PDV)
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/gestao-de-funcionarios"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    RH, Salários, IRT & INSS
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/loja-virtual"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    Loja Virtual & Marketplace
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/solutions"
+                                    className="font-semibold text-[#072030] hover:text-[#00a5cf]"
+                                >
+                                    Todos os 19 módulos →
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {/* Ferramentas, Empresa & Conta */}
+                    <div className="lg:col-span-2">
+                        <h4 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
+                            Empresa & Fiscal
+                        </h4>
+                        <ul className="mt-4 space-y-2.5 text-sm">
+                            <li>
+                                <Link href="/prices" className="text-slate-600 hover:text-[#00a5cf]">
+                                    Planos e Preços
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/parceria"
+                                    className="text-slate-600 hover:text-[#00a5cf]"
+                                >
+                                    Parceria · 40.000 Kz
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/calculadoras"
+                                    className="text-slate-600 hover:text-[#00a5cf]"
+                                >
+                                    Calculadoras IVA & IRT
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/gerador-de-fatura"
+                                    className="text-slate-600 hover:text-[#00a5cf]"
+                                >
+                                    Gerador de Fatura Grátis
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/blog/posts"
+                                    className="text-slate-600 hover:text-[#00a5cf]"
+                                >
+                                    Blog Fiscal & Gestão
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/carreiras"
+                                    className="text-slate-600 hover:text-[#00a5cf]"
+                                >
+                                    Carreiras
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/sobre" className="text-slate-600 hover:text-[#00a5cf]">
+                                    Sobre o SIGESC
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/downloads"
+                                    className="text-slate-600 hover:text-[#00a5cf]"
+                                >
+                                    Downloads
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/contact" className="text-slate-600 hover:text-[#00a5cf]">
+                                    Contacto
+                                </Link>
+                            </li>
                             <li>
                                 <a
                                     href={SIGESC_ADMIN_LOGIN_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group"
+                                    className="text-slate-600 hover:text-[#00a5cf]"
                                 >
-                                    <BiLogIn className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Entrar</span>
+                                    Entrar ({SIGESC_ADMIN_URL.replace('https://', '')})
                                 </a>
-                            </li>
-                            <li>
-                                <a href={SIGESC_ADMIN_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <FaUsers className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Área do Cliente</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href={SIGESC_GETTING_STARTED_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-gray-600 hover:text-blue-500 transition-colors duration-300 group">
-                                    <BsBuilding className="text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-sm">Crie sua empresa</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Resources */}
-                    <div>
-                        <h4 className="text-lg font-semibold mb-5 text-gray-900">Recursos</h4>
-                        <ul className="space-y-3">
-                            <li>
-                                <Link href={route('resources', { resource: 'privacy' })} className="text-gray-600 hover:text-blue-500 transition-colors duration-300 block py-1 text-sm">
-                                    Política de Privacidade
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href={route('resources', { resource: 'terms' })} className="text-gray-600 hover:text-blue-500 transition-colors duration-300 block py-1 text-sm">
-                                    Termos de Serviço
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href={route('resources', { resource: 'faq' })} className="text-gray-600 hover:text-blue-500 transition-colors duration-300 block py-1 text-sm">
-                                    FAQ
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href={route('resources', { resource: 'help' })} className="text-gray-600 hover:text-blue-500 transition-colors duration-300 block py-1 text-sm">
-                                    Centro de Ajuda
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href={route('resources', { resource: 'learningCenter' })} className="text-gray-600 hover:text-blue-500 transition-colors duration-300 block py-1 text-sm">
-                                    Aprenda sobre SIGESC
-                                </Link>
                             </li>
                         </ul>
                     </div>
                 </div>
 
-                {/* Newsletter Subscription */}
-                <div className="mb-8 p-6 bg-blue-50 rounded-xl border border-blue-100">
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                        <div className="flex-1">
-                            <h4 className="font-semibold text-lg mb-2 text-gray-900">Fique por dentro das novidades</h4>
-                            <p className="text-gray-600 text-sm">Receba atualizações e dicas exclusivas para seu negócio</p>
+                {/* Wired Newsletter Form */}
+                <div className="mb-10 rounded-xl border border-slate-200 bg-slate-50 p-6">
+                    <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+                        <div>
+                            <h4 className="font-serif text-lg font-semibold text-slate-900">
+                                Atualizações fiscais AGT e novidades do ecossistema SIGESC
+                            </h4>
+                            <p className="mt-1 text-sm text-slate-600">
+                                Receba alertas sobre legislação fiscal angolana, novos módulos e guias práticos para PME.
+                            </p>
                         </div>
-                        <div className="flex flex-1 gap-3">
+                        <form
+                            onSubmit={handleNewsletterSubmit}
+                            className="flex w-full max-w-md flex-col gap-2.5 sm:flex-row"
+                        >
                             <input
+                                id="footer-newsletter-email"
                                 type="email"
-                                placeholder="Seu e-mail"
-                                className="flex-1 px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                required
+                                value={newsletterEmail}
+                                onChange={(e) => setNewsletterEmail(e.target.value)}
+                                placeholder="O seu email profissional"
+                                className="flex-1 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-[#00a5cf] focus:outline-none"
                             />
-                            <button className="px-5 py-2 bg-blue-500 text-white rounded-lg font-medium hover:bg-blue-600 transition-colors duration-300 whitespace-nowrap">
-                                Assinar
+                            <button
+                                type="submit"
+                                disabled={submitting}
+                                className="rounded-md bg-[#072030] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0c3148] disabled:opacity-60"
+                            >
+                                {submitting ? 'A enviar…' : 'Subscrever'}
                             </button>
-                        </div>
+                        </form>
                     </div>
+                    {feedback && (
+                        <p
+                            className={`mt-3 text-xs font-medium ${
+                                feedback.type === 'ok' ? 'text-emerald-700' : 'text-red-600'
+                            }`}
+                        >
+                            {feedback.text}
+                        </p>
+                    )}
                 </div>
 
-                {/* Copyright */}
-                <div className="pt-6 border-t border-gray-200">
-                    <div className="flex flex-col md:flex-row justify-between items-center">
-                        <p className="text-center md:text-left text-gray-500 text-xs mb-3 md:mb-0">
-                            &copy; {new Date().getFullYear()} SIGESC. Todos os direitos reservados.
-                        </p>
-                        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-gray-500 text-xs md:justify-end">
-                            <span>NIF: 5000659738</span>
-                            <span className="hidden sm:inline">•</span>
-                            <span className="font-mono font-semibold text-[#0b3d91]">
-                                {SIGESC_AGT_CERT_NUMBER}
-                            </span>
-                            <span className="hidden sm:inline">•</span>
-                            <span>Feito para o seu negócio</span>
-                        </div>
+                {/* Bottom Legal Bar */}
+                <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row">
+                    <p>
+                        © {new Date().getFullYear()} SIGESC — Software de Gestão Comercial. Todos os direitos reservados · Luanda, Angola.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-5">
+                        <Link href="/resources/privacy" className="hover:text-[#00a5cf]">
+                            Privacidade
+                        </Link>
+                        <Link href="/resources/terms" className="hover:text-[#00a5cf]">
+                            Termos de Uso
+                        </Link>
+                        <Link href="/resources/faq" className="hover:text-[#00a5cf]">
+                            FAQ
+                        </Link>
+                        <a
+                            href={SIGESC_GETTING_STARTED_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#072030] hover:text-[#00a5cf]"
+                        >
+                            Criar conta empresa
+                        </a>
                     </div>
                 </div>
             </div>

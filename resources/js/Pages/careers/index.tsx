@@ -67,7 +67,7 @@ export default function CareersIndex({
                             className="absolute inset-0 bg-cover bg-center"
                             style={{
                                 backgroundImage:
-                                    "linear-gradient(115deg, rgba(6,36,31,.94) 0%, rgba(6,36,31,.78) 45%, rgba(6,36,31,.42) 100%), url('/img/dashboard-sigesc-angola.png')",
+                                    "linear-gradient(115deg, rgba(6,36,31,.94) 0%, rgba(6,36,31,.82) 48%, rgba(6,36,31,.52) 100%), url('/img/produtos/developers/portal.png')",
                             }}
                         />
                         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(45,212,191,.28),transparent_44%)]" />

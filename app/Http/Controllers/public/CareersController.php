@@ -147,13 +147,20 @@ class CareersController extends Controller
 
         $producer = (string) config('careers.notify_email');
 
-        Mail::to($application->email)->send(new JobApplicationConfirmationMail($application, $listing));
+        try {
+            Mail::to($application->email)->send(new JobApplicationConfirmationMail($application, $listing));
 
-        if (filled($producer)) {
-            Mail::to($producer)->send(new JobApplicationProducerMail($application, $listing));
+            if (filled($producer)) {
+                Mail::to($producer)->send(new JobApplicationProducerMail($application, $listing));
+            }
+
+            $application->forceFill(['notified_at' => now()])->save();
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Career application notification mail failed', [
+                'application_id' => $application->id,
+                'error' => $e->getMessage(),
+            ]);
         }
-
-        $application->forceFill(['notified_at' => now()])->save();
 
         return redirect()
             ->route('careers.show', $listing->slug)

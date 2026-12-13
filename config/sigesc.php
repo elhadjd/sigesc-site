@@ -20,6 +20,16 @@ return [
 
     'clinic_url' => rtrim(env('SIGESC_CLINIC_URL', 'https://clinic.sisgesc.net'), '/'),
 
+    'odonto_url' => rtrim(env('SIGESC_ODONTO_URL', 'https://clinic.sisgesc.net'), '/'),
+
+    'escolar_url' => rtrim(env('SIGESC_ESCOLAR_URL', 'https://escolar.sisgesc.net'), '/'),
+
+    'hotelaria_url' => rtrim(env('SIGESC_HOTELARIA_URL', 'https://hotel.sisgesc.net'), '/'),
+
+    'pagamento_url' => rtrim(env('SIGESC_PAGAMENTO_URL', 'https://spi.sisgesc.net'), '/'),
+
+    'developers_url' => rtrim(env('SIGESC_DEVELOPERS_URL', 'https://developers.sisgesc.net'), '/'),
+
     'hub_url' => rtrim(env('SIGESC_HUB_URL', 'https://hub.sisgesc.net'), '/'),
 
     'whatsapp' => [
@@ -34,6 +44,35 @@ return [
     'logo_url' => rtrim(env('SIGESC_ADMIN_URL', 'https://admin.sisgesc.net'), '/').'/logo.png',
 
     'favicon_url' => rtrim(env('SIGESC_ADMIN_URL', 'https://admin.sisgesc.net'), '/').'/favicon.ico',
+
+    'social_og_image' => rtrim(env('SIGESC_SITE_URL', 'https://sisgesc.net'), '/').'/img/comercial/dashboard.png',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Analytics, Search Console & Conversão (sem IDs fictícios)
+    |--------------------------------------------------------------------------
+    */
+    'analytics' => [
+        'ga4_id' => env('SIGESC_GA4_MEASUREMENT_ID', 'G-C4R6W7PSK6'),
+        'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),
+        'meta_pixel_id' => env('META_PIXEL_ID'),
+        'meta_capi_access_token' => env('META_CAPI_ACCESS_TOKEN'),
+        'meta_capi_test_event_code' => env('META_CAPI_TEST_EVENT_CODE'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Captura de Leads & Integração Opcional com CRM SIGESC
+    |--------------------------------------------------------------------------
+    */
+    'crm' => [
+        'notify_email' => env('SIGESC_LEAD_NOTIFY_EMAIL', env('SIGESC_CHAT_NOTIFY_EMAIL', 'comercial.sigesc@gmail.com')),
+        'webhook_url' => env('SIGESC_CRM_LEAD_WEBHOOK_URL'),
+        'api_token' => env('SIGESC_CRM_API_TOKEN'),
+        'webhook_secret' => env('SIGESC_CRM_WEBHOOK_SECRET'),
+        'payload_driver' => env('SIGESC_CRM_PAYLOAD_DRIVER', 'webhook'), // 'webhook' | 'site_contacts'
+        'timeout' => (int) env('SIGESC_CRM_TIMEOUT', 10),
+    ],
 
     /*
     |--------------------------------------------------------------------------

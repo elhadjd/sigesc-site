@@ -5,7 +5,7 @@ import { FormStateProvider } from '@/contexts/stateForm';
 import { UserLoggedProvider } from '@/contexts/loggedUser';
 import { User } from '@/types';
 import FooterComponent from '@/Components/home/Footer';
-import { Helmet } from 'react-helmet';
+import SeoHead, { SeoPayload } from '@/Components/seo/SeoHead';
 import { FiStar, FiArrowRight, FiSearch, FiFilter, FiPlay, FiDownload } from 'react-icons/fi';
 
 // Componente Skeleton para loading
@@ -211,37 +211,15 @@ const successStoriesData = [
         results: ["-80% tempo de faturamento", "Erros eliminados", "ROI em 3 meses"]
     },
     {
-        name: "Pedro Álvares",
-        position: "Consultor de Vendas",
-        company: "Álvares e Associados",
-        industry: "Consultoria",
-        image: "/path/to/pedro-alvares-image.jpg",
-        testimonial: "O SIGESC nos ajudou a entender melhor nossos clientes...",
-        fullTestimonial: "O SIGESC nos ajudou a entender melhor nossos clientes e aprimorar nosso processo de vendas. Com as análises de comportamento de compra, personalizamos nossas ofertas e aumentamos significativamente a taxa de conversão.",
-        rating: 4,
-        results: ["+65% taxa de conversão", "Clientes mais satisfeitos", "Vendas personalizadas"]
-    },
-    {
         name: "Soulaymane Diallo",
         position: "Especialista em Logística",
         company: "LogisTech",
         industry: "Logística",
         image: "/clients/soulaymane.jpg",
-        testimonial: "A funcionalidade de gerenciamento de compras do SIGESC simplificou...",
-        fullTestimonial: "A funcionalidade de gerenciamento de compras do SIGESC simplificou nossa cadeia de suprimentos. Automatizamos processos de compra, reduzimos custos com fornecedores e melhoramos os prazos de entrega. Eficiência máxima alcançada.",
+        testimonial: "A funcionalidade de gestão de compras e armazém do SIGESC simplificou...",
+        fullTestimonial: "A funcionalidade de gestão de compras e armazém do SIGESC simplificou a nossa cadeia de aprovisionamento. Automatizámos encomendas, reduzimos custos com fornecedores e melhorámos os prazos de entrega em Luanda.",
         rating: 5,
-        results: ["-30% custos com fornecedores", "Prazos otimizados", "Cadeia de suprimentos eficiente"]
-    },
-    {
-        name: "Henrique Dias",
-        position: "CEO",
-        company: "Dias Innovations",
-        industry: "Inovação",
-        image: "/path/to/henrique-dias-image.jpg",
-        testimonial: "O SIGESC nos proporcionou a inovação necessária para manter...",
-        fullTestimonial: "O SIGESC nos proporcionou a inovação necessária para manter nossa empresa à frente no mercado. A flexibilidade do sistema nos permite adaptar rapidamente às mudanças do mercado e às necessidades específicas do nosso negócio.",
-        rating: 4,
-        results: ["Flexibilidade total", "Adaptação rápida", "Vantagem competitiva"]
+        results: ["-30% custos operacionais", "Prazos otimizados", "Stock multiarmazém controlado"]
     }
 ];
 
@@ -317,44 +295,11 @@ export default function SuccessStoriesPage(props: { auth: { user: User }, local:
     return (
         <UserLoggedProvider>
             <FormStateProvider>
-                <Helmet>
-                    <title>Casos de Sucesso - SIGESC | Histórias Reais de Clientes</title>
-                    <meta
-                        name="description"
-                        content="Descubra como o SIGESC transformou os negócios de nossos clientes. Leia depoimentos reais e inspire-se com nossos casos de sucesso em diversos setores."
-                    />
-                    <meta
-                        name="keywords"
-                        content="casos de sucesso SIGESC, depoimentos de clientes, software de gestão, PDV avançado, controle financeiro, gestão de estoque, histórias de sucesso, resultados reais"
-                    />
-                    <script type="application/ld+json">
-                        {JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "ItemList",
-                            "name": "Casos de Sucesso SIGESC",
-                            "description": "Histórias reais de clientes que transformaram seus negócios com o SIGESC",
-                            "numberOfItems": successStoriesData.length,
-                            "itemListElement": successStoriesData.map((story, index) => ({
-                                "@type": "ListItem",
-                                "position": index + 1,
-                                "item": {
-                                    "@type": "Review",
-                                    "author": story.name,
-                                    "reviewBody": story.fullTestimonial,
-                                    "reviewRating": {
-                                        "@type": "Rating",
-                                        "ratingValue": story.rating.toString(),
-                                        "bestRating": "5"
-                                    },
-                                    "itemReviewed": {
-                                        "@type": "SoftwareApplication",
-                                        "name": "SIGESC"
-                                    }
-                                }
-                            }))
-                        })}
-                    </script>
-                </Helmet>
+                <SeoHead
+                    seo={(props as { seo?: SeoPayload }).seo}
+                    fallbackTitle="Clientes & Casos de Sucesso | SIGESC Angola"
+                    fallbackDescription="Descubra como empresas angolanas em Luanda, Benguela, Huambo e Lubango modernizaram a sua faturação eletrónica AGT e operação com o SIGESC."
+                />
 
                 <HeaderComponent auth={props.auth} />
 
@@ -489,8 +434,8 @@ export default function SuccessStoriesPage(props: { auth: { user: User }, local:
                                 <motion.a
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    href="/downloads"
-                                    className="px-8 py-4 bg-blue-500 text-white font-semibold rounded-xl shadow-lg hover:bg-blue-600 transition-all duration-300 flex items-center justify-center gap-2"
+                                    href="/contact?intent=demo"
+                                    className="px-8 py-4 bg-[#00a5cf] text-white font-semibold rounded-xl shadow-lg hover:bg-[#0090b5] transition-all duration-300 flex items-center justify-center gap-2"
                                 >
                                     <FiPlay className="w-5 h-5" />
                                     Solicitar Demonstração
@@ -499,11 +444,11 @@ export default function SuccessStoriesPage(props: { auth: { user: User }, local:
                                 <motion.a
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    href="/contact"
-                                    className="px-8 py-4 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:border-blue-300 hover:text-blue-600 transition-all duration-300 flex items-center justify-center gap-2"
+                                    href="/produtos"
+                                    className="px-8 py-4 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:border-[#00a5cf] hover:text-[#00a5cf] transition-all duration-300 flex items-center justify-center gap-2"
                                 >
                                     <FiArrowRight className="w-5 h-5" />
-                                    Falar com Especialista
+                                    Conhecer os 8 Produtos
                                 </motion.a>
                             </div>
                         </motion.div>

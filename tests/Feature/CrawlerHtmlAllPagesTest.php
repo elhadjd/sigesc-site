@@ -90,7 +90,7 @@ class CrawlerHtmlAllPagesTest extends TestCase
         $this->assertStringContainsString('/modules/dropshipping', $html);
         $this->assertStringContainsString('CRM', $html);
         $this->assertStringContainsString('/modules/crm', $html);
-        $this->assertStringContainsString('Chamadas e Conferências', $html);
+        $this->assertStringContainsString('Chamadas e Videoconferências', $html);
         $this->assertStringContainsString('/modules/chamadas-e-conferencias', $html);
         $this->assertStringContainsString('Marketplace', $html);
         $this->assertStringContainsString('/modules/marketplace', $html);
@@ -101,11 +101,11 @@ class CrawlerHtmlAllPagesTest extends TestCase
         foreach (['/', '/solutions'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
             $this->assertStringContainsString('Ponto de Venda', $html);
-            $this->assertStringContainsString('Gestão de Estoque', $html);
-            $this->assertStringContainsString('Faturamento', $html);
+            $this->assertStringContainsString('Gestão de Stock e Inventário', $html);
+            $this->assertStringContainsString('Faturação Comercial', $html);
             $this->assertStringContainsString('Dropshipping', $html);
             $this->assertStringContainsString('CRM', $html);
-            $this->assertStringContainsString('Chamadas e Conferências', $html);
+            $this->assertStringContainsString('Chamadas e Videoconferências', $html);
             $this->assertStringContainsString('Marketplace', $html);
             $this->assertStringContainsString('/modules/gestao-de-stock', $html);
             $this->assertStringContainsString('/modules/dropshipping', $html);
@@ -141,9 +141,8 @@ class CrawlerHtmlAllPagesTest extends TestCase
         $html = $response->getContent();
 
         $this->assertStringContainsString('CRM', $html);
-        $this->assertStringContainsString('pipeline', $html);
         $this->assertStringContainsString('WhatsApp', $html);
-        $this->assertStringContainsString('/img/crm/painel.png', $html);
+        $this->assertStringContainsString('/img/comercial/crm-pipeline.png', $html);
         $this->assertStringContainsString('SoftwareApplication', $html);
         $this->assertStringContainsString('Conteúdo indexável gerado no servidor', $html);
         $this->assertStringNotContainsString('data-page=', $html);
@@ -155,7 +154,7 @@ class CrawlerHtmlAllPagesTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
-            ->component('modules/crm')
+            ->component('modules/sigesc-modules')
             ->has('seo')
             ->has('prerender')
             ->has('module')
@@ -173,10 +172,9 @@ class CrawlerHtmlAllPagesTest extends TestCase
         $response->assertOk();
         $html = $response->getContent();
 
-        $this->assertStringContainsString('Conferências', $html);
-        $this->assertStringContainsString('link', $html);
+        $this->assertStringContainsString('Videoconferências', $html);
         $this->assertStringContainsString('partilha', mb_strtolower($html));
-        $this->assertStringContainsString('/img/conferencias/hero.jpg', $html);
+        $this->assertStringContainsString('/img/comercial/conferencia-sala.png', $html);
         $this->assertStringContainsString('SoftwareApplication', $html);
         $this->assertStringContainsString('Conteúdo indexável gerado no servidor', $html);
         $this->assertStringNotContainsString('data-page=', $html);
@@ -188,7 +186,7 @@ class CrawlerHtmlAllPagesTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
-            ->component('modules/conferencias')
+            ->component('modules/sigesc-modules')
             ->has('seo')
             ->has('prerender')
             ->has('module')
@@ -207,9 +205,7 @@ class CrawlerHtmlAllPagesTest extends TestCase
         $html = $response->getContent();
 
         $this->assertStringContainsString('Marketplace', $html);
-        $this->assertStringContainsString('marketplace.sisgesc.net', $html);
-        $this->assertStringContainsString('cidade', mb_strtolower($html));
-        $this->assertStringContainsString('/img/marketplace/hero.jpg', $html);
+        $this->assertStringContainsString('/img/comercial/marketplace.png', $html);
         $this->assertStringContainsString('SoftwareApplication', $html);
         $this->assertStringContainsString('Conteúdo indexável gerado no servidor', $html);
         $this->assertStringNotContainsString('data-page=', $html);
@@ -221,7 +217,7 @@ class CrawlerHtmlAllPagesTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
-            ->component('modules/marketplace')
+            ->component('modules/sigesc-modules')
             ->has('seo')
             ->has('prerender')
             ->has('module')

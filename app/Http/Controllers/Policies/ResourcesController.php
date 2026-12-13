@@ -15,6 +15,8 @@ class ResourcesController extends Controller
 
     public function index(Request $request, $resource)
     {
+        abort_unless(in_array($resource, ['help', 'faq', 'privacy', 'terms'], true), 404);
+
         $seo = $this->seo->forResource($resource);
         $prerender = [
             'kicker' => 'Recursos',

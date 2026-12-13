@@ -30,12 +30,12 @@ export const Prices = () => {
             <div className="text-gray-800 mt-12 px-4">
                 <p className="text-lg">
                     Precisa de ajuda para escolher o plano ideal?{' '}
-                    <Link href="/contact" className="text-blue-500 hover:text-blue-700 underline">
-                        Fale conosco
+                    <Link href="/contact?intent=pricing" className="text-blue-500 hover:text-blue-700 underline">
+                        Fale connosco
                     </Link>{' '}
                     ou{' '}
                     <a
-                        href="https://geral.sisgesc.net/gettingStarted"
+                        href={SIGESC_GETTING_STARTED_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-500 hover:text-blue-700 underline font-semibold"

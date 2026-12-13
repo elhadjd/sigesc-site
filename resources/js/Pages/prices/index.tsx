@@ -1,861 +1,482 @@
-// import React, { useState, useEffect } from 'react';
-// import FooterComponent from '@/Components/home/Footer';
-// import { HeaderComponent } from '@/Components/home/Header';
-// import { UserLoggedProvider } from '@/contexts/loggedUser';
-// import { FormStateProvider } from '@/contexts/stateForm';
-// import { User } from '@/types';
-// import { Helmet } from 'react-helmet';
-// import { motion, AnimatePresence } from 'framer-motion';
-// import {
-//     FiCheck,
-//     FiStar,
-//     FiArrowRight,
-//     FiPlay,
-//     FiUsers,
-//     FiShoppingCart,
-//     FiPackage,
-//     FiBarChart2,
-//     FiDollarSign,
-//     FiShield,
-//     FiClock,
-//     FiMessageSquare
-// } from 'react-icons/fi';
-
-// // Componente de Preços
-// const Prices = () => {
-//     const [selectedPlan, setSelectedPlan] = useState('pro');
-//     const [isAnnual, setIsAnnual] = useState(false);
-//     const [isLoading, setIsLoading] = useState(true);
-
-//     useEffect(() => {
-//         const timer = setTimeout(() => {
-//             setIsLoading(false);
-//         }, 500);
-//         return () => clearTimeout(timer);
-//     }, []);
-
-//     const plans = [
-//         {
-//             id: 'basic',
-//             name: 'Básico',
-//             price: { monthly: 299, annual: 249 },
-//             description: 'Ideal para pequenos negócios que estão começando',
-//             features: [
-//                 'PDV Básico',
-//                 'Gestão de Estoque',
-//                 'Relatórios Simples',
-//                 'Suporte por Email',
-//                 '1 Usuário',
-//                 'Atualizações Mensais'
-//             ],
-//             mostPopular: false,
-//             color: 'gray'
-//         },
-//         {
-//             id: 'pro',
-//             name: 'Profissional',
-//             price: { monthly: 599, annual: 499 },
-//             description: 'Perfeito para empresas em crescimento',
-//             features: [
-//                 'PDV Avançado',
-//                 'Gestão Financeira',
-//                 'Relatórios Detalhados',
-//                 'Suporte Prioritário',
-//                 '5 Usuários',
-//                 'Loja Virtual',
-//                 'App Mobile',
-//                 'Atualizações Semanais'
-//             ],
-//             mostPopular: true,
-//             color: 'blue'
-//         },
-//         {
-//             id: 'enterprise',
-//             name: 'Empresarial',
-//             price: { monthly: 1199, annual: 999 },
-//             description: 'Solução completa para grandes empresas',
-//             features: [
-//                 'Todos os recursos do Pro',
-//                 'Usuários Ilimitados',
-//                 'Personalizações',
-//                 'Suporte 24/7',
-//                 'Treinamento Presencial',
-//                 'Integrações Avançadas',
-//                 'Backup Diário',
-//                 'Consultoria Especializada'
-//             ],
-//             mostPopular: false,
-//             color: 'indigo'
-//         }
-//     ];
-
-//     const features = [
-//         {
-//             icon: FiShoppingCart,
-//             title: 'PDV Avançado',
-//             description: 'Sistema completo de ponto de venda com múltiplas formas de pagamento'
-//         },
-//         {
-//             icon: FiPackage,
-//             title: 'Gestão de Estoque',
-//             description: 'Controle total do seu inventário com alertas de reposição'
-//         },
-//         {
-//             icon: FiDollarSign,
-//             title: 'Controle Financeiro',
-//             description: 'Gestão completa de contas a pagar e receber, fluxo de caixa'
-//         },
-//         {
-//             icon: FiBarChart2,
-//             title: 'Relatórios Detalhados',
-//             description: 'Mais de 50 relatórios para análise completa do seu negócio'
-//         },
-//         {
-//             icon: FiUsers,
-//             title: 'Multi-usuários',
-//             description: 'Acesso simultâneo com diferentes níveis de permissão'
-//         },
-//         {
-//             icon: FiShield,
-//             title: 'Segurança',
-//             description: 'Proteção de dados com backup automático e criptografia'
-//         }
-//     ];
-
-//     const faqs = [
-//         {
-//             question: 'Posso mudar de plano a qualquer momento?',
-//             answer: 'Sim, você pode fazer upgrade ou downgrade do seu plano a qualquer momento. A diferença de valor será prorrateada.'
-//         },
-//         {
-//             question: 'Há taxa de instalação ou configuração?',
-//             answer: 'Não, a instalação e configuração inicial estão incluídas em todos os nossos planos.'
-//         },
-//         {
-//             question: 'Quais formas de pagamento são aceitas?',
-//             answer: 'Aceitamos cartão de crédito, débito, transferência bancária e PIX.'
-//         },
-//         {
-//             question: 'Oferecem teste gratuito?',
-//             answer: 'Sim, oferecemos 14 dias de teste gratuito para você conhecer todas as funcionalidades.'
-//         }
-//     ];
-
-//     return (
-//         <div className="py-16 bg-gray-50">
-//             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//                 {/* Toggle Anual/Mensal */}
-//                 <div className="flex justify-center mb-16">
-//                     <div className="bg-white rounded-xl p-1 shadow-md inline-flex">
-//                         <button
-//                             onClick={() => setIsAnnual(false)}
-//                             className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 ${!isAnnual ? 'bg-blue-500 text-white' : 'text-gray-700'}`}
-//                         >
-//                             Pagamento Mensal
-//                         </button>
-//                         <button
-//                             onClick={() => setIsAnnual(true)}
-//                             className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 ${isAnnual ? 'bg-blue-500 text-white' : 'text-gray-700'}`}
-//                         >
-//                             Pagamento Anual
-//                             <span className="ml-2 bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
-//                                 -20%
-//                             </span>
-//                         </button>
-//                     </div>
-//                 </div>
-
-//                 {/* Cards de Planos */}
-//                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
-//                     {plans.map((plan, index) => (
-//                         <motion.div
-//                             key={plan.id}
-//                             initial={{ opacity: 0, y: 30 }}
-//                             animate={{ opacity: 1, y: 0 }}
-//                             transition={{ duration: 0.5, delay: index * 0.1 }}
-//                             className={`relative bg-white rounded-2xl shadow-xl overflow-hidden ${plan.mostPopular ? 'ring-2 ring-blue-500 transform scale-105' : ''}`}
-//                         >
-//                             {plan.mostPopular && (
-//                                 <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
-//                                     Mais Popular
-//                                 </div>
-//                             )}
-
-//                             <div className="p-8">
-//                                 <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
-//                                 <p className="text-gray-600 mb-6">{plan.description}</p>
-
-//                                 <div className="mb-6">
-//                                     <span className="text-4xl font-bold text-gray-900">
-//                                         R$ {isAnnual ? plan.price.annual : plan.price.monthly}
-//                                     </span>
-//                                     <span className="text-gray-600">/{isAnnual ? 'ano' : 'mês'}</span>
-//                                 </div>
-
-//                                 <button
-//                                     onClick={() => setSelectedPlan(plan.id)}
-//                                     className={`w-full py-3 px-4 rounded-xl font-semibold transition-all duration-300 ${selectedPlan === plan.id
-//                                             ? 'bg-blue-500 text-white hover:bg-blue-600'
-//                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-//                                         }`}
-//                                 >
-//                                     {selectedPlan === plan.id ? 'Selecionado' : 'Selecionar Plano'}
-//                                 </button>
-
-//                                 <ul className="mt-8 space-y-4">
-//                                     {plan.features.map((feature, i) => (
-//                                         <li key={i} className="flex items-start">
-//                                             <FiCheck className="w-5 h-5 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
-//                                             <span className="text-gray-700">{feature}</span>
-//                                         </li>
-//                                     ))}
-//                                 </ul>
-//                             </div>
-//                         </motion.div>
-//                     ))}
-//                 </div>
-
-//                 {/* Recursos do Sistema */}
-//                 <div className="text-center mb-20">
-//                     <h2 className="text-3xl font-bold text-gray-900 mb-4">Recursos Incluídos em Todos os Planos</h2>
-//                     <p className="text-gray-600 max-w-3xl mx-auto mb-12">
-//                         Todos os planos incluem acesso a recursos essenciais para transformar a gestão do seu negócio
-//                     </p>
-
-//                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-//                         {features.map((feature, index) => (
-//                             <motion.div
-//                                 key={index}
-//                                 initial={{ opacity: 0, y: 20 }}
-//                                 whileInView={{ opacity: 1, y: 0 }}
-//                                 transition={{ duration: 0.5, delay: index * 0.1 }}
-//                                 viewport={{ once: true }}
-//                                 className="bg-white p-6 rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-300"
-//                             >
-//                                 <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
-//                                     <feature.icon className="w-6 h-6 text-blue-500" />
-//                                 </div>
-//                                 <h3 className="text-xl font-semibold text-gray-900 mb-2">{feature.title}</h3>
-//                                 <p className="text-gray-600">{feature.description}</p>
-//                             </motion.div>
-//                         ))}
-//                     </div>
-//                 </div>
-
-//                 {/* FAQ Section */}
-//                 <div className="bg-white rounded-2xl shadow-md p-8 mb-20">
-//                     <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">Perguntas Frequentes</h2>
-
-//                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-//                         {faqs.map((faq, index) => (
-//                             <motion.div
-//                                 key={index}
-//                                 initial={{ opacity: 0, y: 20 }}
-//                                 whileInView={{ opacity: 1, y: 0 }}
-//                                 transition={{ duration: 0.5, delay: index * 0.1 }}
-//                                 viewport={{ once: true }}
-//                                 className="bg-gray-50 p-6 rounded-xl"
-//                             >
-//                                 <h3 className="text-lg font-semibold text-gray-900 mb-2">{faq.question}</h3>
-//                                 <p className="text-gray-600">{faq.answer}</p>
-//                             </motion.div>
-//                         ))}
-//                     </div>
-//                 </div>
-
-//                 {/* CTA Final */}
-//                 <div className="text-center bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl p-12 text-white">
-//                     <h2 className="text-3xl font-bold mb-4">Pronto para Transformar Sua Empresa?</h2>
-//                     <p className="text-blue-100 mb-8 max-w-2xl mx-auto">
-//                         Experimente o SIGESC gratuitamente por 14 dias e descubra como podemos impulsionar seu negócio
-//                     </p>
-
-//                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
-//                         <motion.button
-//                             whileHover={{ scale: 1.05 }}
-//                             whileTap={{ scale: 0.95 }}
-//                             className="px-8 py-4 bg-white text-blue-600 font-semibold rounded-xl shadow-lg hover:bg-gray-100 transition-all duration-300 flex items-center justify-center gap-2"
-//                         >
-//                             <FiPlay className="w-5 h-5" />
-//                             Iniciar Teste Gratuito
-//                         </motion.button>
-
-//                         <motion.button
-//                             whileHover={{ scale: 1.05 }}
-//                             whileTap={{ scale: 0.95 }}
-//                             className="px-8 py-4 border-2 border-white text-white font-semibold rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center justify-center gap-2"
-//                         >
-//                             <FiMessageSquare className="w-5 h-5" />
-//                             Falar com Vendas
-//                         </motion.button>
-//                     </div>
-
-//                     <p className="text-blue-200 text-sm mt-6">
-//                         Não é necessário cartão de crédito • Cancele a qualquer momento
-//                     </p>
-//                 </div>
-//             </div>
-//         </div>
-//     );
-// };
-
-// // Componente Principal
-// export default function PricesComponent(props: { auth: { user: User }, local: string }) {
-//     return (
-//         <UserLoggedProvider>
-//             <div className='relative'>
-//                 <FormStateProvider>
-//                     <Helmet>
-//                         <title>Planos e Preços do SIGESC - Software de Gestão Comercial</title>
-//                         <meta
-//                             name="description"
-//                             content="Descubra os planos do SIGESC, o software de gestão comercial com PDV avançado, controle financeiro e gestão de estoque. Escolha o plano ideal para o seu negócio e impulsione sua eficiência."
-//                         />
-//                         <meta
-//                             name="keywords"
-//                             content="software de gestão, preços SIGESC, PDV avançado, controle financeiro, gestão de estoque, planos de gestão, software comercial, eficiência empresarial, gestão integrada"
-//                         />
-//                         <meta property="og:title" content="Planos e Preços do SIGESC - Software de Gestão Comercial" />
-//                         <meta property="og:description" content="Descubra os planos do SIGESC e escolha o ideal para o seu negócio. PDV avançado, controle financeiro e gestão de estoque." />
-//                         <meta property="og:type" content="website" />
-//                         <link rel="canonical" href="https://seusite.com/precos" />
-//                         <script type="application/ld+json">
-//                             {JSON.stringify({
-//                                 "@context": "https://schema.org",
-//                                 "@type": "Product",
-//                                 "name": "SIGESC Software de Gestão",
-//                                 "description": "Sistema completo de gestão comercial com PDV avançado",
-//                                 "offers": {
-//                                     "@type": "AggregateOffer",
-//                                     "offerCount": "3",
-//                                     "lowPrice": "299",
-//                                     "highPrice": "1199",
-//                                     "priceCurrency": "BRL"
-//                                 }
-//                             })}
-//                         </script>
-//                     </Helmet>
-
-//                     <HeaderComponent auth={props.auth} local={props.local} />
-
-//                     <main className="mt-20">
-//                         {/* Hero Section */}
-//                         <section className="relative bg-gradient-to-br from-gray-900 to-gray-800 text-white pt-28 pb-20 overflow-hidden">
-//                             <div className="absolute inset-0 bg-black opacity-50"></div>
-//                             <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-blue-500 rounded-full filter blur-3xl opacity-20 animate-pulse"></div>
-
-//                             <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-//                                 <motion.div
-//                                     initial={{ opacity: 0, y: 30 }}
-//                                     animate={{ opacity: 1, y: 0 }}
-//                                     transition={{ duration: 0.8 }}
-//                                 >
-//                                     <div className="inline-flex items-center bg-blue-500/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
-//                                         <FiStar className="w-4 h-4 text-blue-300 mr-2" />
-//                                         <span className="text-blue-200 text-sm font-medium">Planos Acessíveis</span>
-//                                     </div>
-
-//                                     <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-//                                         Planos que Crescem com <span className="text-blue-400">Seu Negócio</span>
-//                                     </h1>
-
-//                                     <p className="text-xl text-gray-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-//                                         Escolha o plano ideal para sua empresa e tenha acesso a todas as ferramentas necessárias para
-//                                         impulsionar seus resultados com o sistema de gestão mais completo do mercado.
-//                                     </p>
-//                                 </motion.div>
-//                             </div>
-//                         </section>
-
-//                         <Prices />
-//                     </main>
-
-//                     <FooterComponent />
-//                 </FormStateProvider>
-//             </div>
-//         </UserLoggedProvider>
-//     );
-// }
-import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Helmet } from 'react-helmet';
-import { Link, usePage, router } from '@inertiajs/react';
-import { SIGESC_GETTING_STARTED_URL, SIGESC_SITE_URL } from '@/services/public/domains';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, usePage } from '@inertiajs/react';
 import {
-    FiCheck,
-    FiStar,
     FiArrowRight,
-    FiHelpCircle,
-    FiPlay,
-    FiAward,
-    FiShield,
-    FiTrendingUp,
-    FiZap
+    FiArrowUpRight,
+    FiCheck,
+    FiChevronDown,
 } from 'react-icons/fi';
 import FooterComponent from '@/Components/home/Footer';
+import { HeaderComponent } from '@/Components/home/Header';
 import { UserLoggedProvider } from '@/contexts/loggedUser';
 import { FormStateProvider } from '@/contexts/stateForm';
-import { HeaderComponent } from '@/Components/home/Header';
-import { User } from '@/types';
-import { features } from '@/services/public/veriables';
+import SeoHead, { SeoPayload } from '@/Components/seo/SeoHead';
+import {
+    buildContextualWhatsAppUrl,
+    decorateOutboundUrl,
+    trackEvent,
+} from '@/services/analytics';
+import {
+    SIGESC_AGT_CERT_NUMBER,
+    SIGESC_GETTING_STARTED_URL,
+} from '@/services/public/domains';
 
-// Componente de Preço Skeleton para loading
-const PriceSkeleton = () => (
-    <div className="bg-white border border-gray-200 shadow-lg rounded-xl p-8 flex flex-col items-center gap-4 w-80 h-96 animate-pulse">
-        <div className="h-8 w-32 bg-gray-200 rounded mb-4"></div>
-        <div className="h-4 w-48 bg-gray-200 rounded mb-2"></div>
-        <div className="h-6 w-24 bg-gray-200 rounded mb-4"></div>
-        <div className="space-y-3 w-full">
-            {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-4 bg-gray-200 rounded w-full"></div>
-            ))}
-        </div>
-        <div className="h-12 w-full bg-gray-200 rounded-lg mt-6"></div>
-    </div>
-);
-
-// Componente de Cartão de Plano
-const PlanCard = ({
-    title,
-    description,
-    price,
-    onSelectPlan,
-    popular = false,
-    recommended = false
-}: {
-    title: string;
-    description: string;
-    price: string;
-    onSelectPlan: () => void;
-    popular?: boolean;
-    recommended?: boolean;
-}) => (
-    <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className={`relative bg-white border rounded-xl p-8 flex flex-col h-full transition-all duration-300
-      ${popular
-                ? 'border-blue-500 shadow-xl transform scale-105 z-10'
-                : 'border-gray-200 shadow-lg hover:shadow-xl'}`}
-    >
-        {/* Badges */}
-        {popular && (
-            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                <span className="bg-blue-500 text-white text-xs font-bold px-4 py-1 rounded-full">
-                    MAIS POPULAR
-                </span>
-            </div>
-        )}
-
-        {recommended && (
-            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                <span className="bg-green-500 text-white text-xs font-bold px-4 py-1 rounded-full">
-                    RECOMENDADO
-                </span>
-            </div>
-        )}
-
-        <div className="text-center mb-6">
-            <h3 className="text-2xl font-bold text-gray-900">{title}</h3>
-            <p className="text-gray-600 mt-2 text-sm">{description}</p>
-        </div>
-
-        <div className="text-center mb-6">
-            <span className="text-4xl font-bold text-blue-600">{price}</span>
-        </div>
-
-        <ul className="space-y-3 mb-8 flex-grow">
-            {features.map((feature, index) => (
-                <li key={index} className="flex items-start">
-                    <FiCheck className="w-5 h-5 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
-                    <span className="text-gray-700">{feature.name}</span>
-                </li>
-            ))}
-        </ul>
-
-        <a
-            href={SIGESC_GETTING_STARTED_URL} target='_blank' rel='noopener noreferrer'
-            className={`w-full py-3 px-6 rounded-lg font-semibold transition-colors duration-300
-        ${popular
-                    ? 'bg-blue-600 text-white hover:bg-blue-700'
-                    : 'bg-blue-500 text-white hover:bg-blue-600'}`}
-        >
-            {popular ? 'Começar Agora' : 'Selecionar Plano'}
-        </a>
-    </motion.div>
-);
-
-// Componente de Comparação de Planos
-const PlanComparison = () => {
-    const comparisonData = [
-        { feature: 'Módulos de Gestão', basic: '5', standard: 'Todos', premium: 'Todos + Avançados' },
-        { feature: 'Usuários Incluídos', basic: '1', standard: '3', premium: 'Ilimitados' },
-        { feature: 'Armazenamento', basic: '5GB', standard: '20GB', premium: 'Ilimitado' },
-        { feature: 'Suporte', basic: 'Email', standard: 'Email + Chat', premium: '24/7 Prioritário' },
-        { feature: 'Treinamento', basic: 'Não', standard: 'Básico', premium: 'Completo' },
-    ];
-
-    return (
-        <div className="mt-10 bg-gray-50 rounded-2xl p-8">
-            <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">Comparação de Planos</h2>
-
-            <div className="overflow-x-auto">
-                <table className="w-full">
-                    <thead>
-                        <tr>
-                            <th className="text-left p-4">Funcionalidades</th>
-                            <th className="text-center p-4">Básico</th>
-                            <th className="text-center p-4">Standard</th>
-                            <th className="text-center p-4">Premium</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {comparisonData.map((row, index) => (
-                            <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-100'}>
-                                <td className="p-4 font-medium">{row.feature}</td>
-                                <td className="p-4 text-center">{row.basic}</td>
-                                <td className="p-4 text-center">{row.standard}</td>
-                                <td className="p-4 text-center text-blue-600 font-semibold">{row.premium}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    );
+type NormalizedPlan = {
+    id: string;
+    name: string;
+    subtitle: string;
+    monthlyFormatted: string;
+    annualFormatted: string;
+    periodLabel: string;
+    highlighted?: boolean;
+    badge?: string;
+    features: string[];
+    ctaLabel: string;
+    ctaHref: string;
+    external?: boolean;
 };
 
-// Componente de Benefícios
-const BenefitsSection = () => {
-    const benefits = [
-        {
-            icon: FiShield,
-            title: 'Segurança de Dados',
-            description: 'Seus dados protegidos com criptografia avançada e backups automáticos'
-        },
-        {
-            icon: FiTrendingUp,
-            title: 'Atualizações Constantes',
-            description: 'Receba novas funcionalidades e melhorias regularmente'
-        },
-        {
-            icon: FiZap,
-            title: 'Implementação Rápida',
-            description: 'Comece a usar em poucos dias com nossa equipe especializada'
-        },
-        {
-            icon: FiAward,
-            title: 'Suporte Especializado',
-            description: 'Time técnico preparado para resolver suas dúvidas rapidamente'
-        }
-    ];
+const ANGOLA_FALLBACK_PLANS: NormalizedPlan[] = [
+    {
+        id: 'essencial',
+        name: 'Essencial PME',
+        subtitle: 'Para lojas, prestadores de serviços e microempresas em arranque',
+        monthlyFormatted: '15.000 Kz',
+        annualFormatted: '150.000 Kz',
+        periodLabel: '/mês',
+        features: [
+            `Faturação Eletrónica Certificada AGT (${SIGESC_AGT_CERT_NUMBER})`,
+            'Ponto de Venda (PDV) rápido com modo offline',
+            'Gestão de Stock e catálogo de produtos/serviços',
+            'Emissão de FT, FR, Proformas, Recibos e SAF-T (AO)',
+            'Até 3 utilizadores e 1 estabelecimento',
+            'Suporte técnico em horário comercial',
+        ],
+        ctaLabel: 'Começar avaliação gratuita',
+        ctaHref: SIGESC_GETTING_STARTED_URL,
+        external: true,
+    },
+    {
+        id: 'profissional',
+        name: 'Profissional & Omnicanal',
+        subtitle: 'Para empresas em crescimento, retalho multi-caixa e restauração',
+        monthlyFormatted: '28.500 Kz',
+        annualFormatted: '285.000 Kz',
+        periodLabel: '/mês',
+        highlighted: true,
+        badge: 'Mais Escolhido em Angola',
+        features: [
+            'Tudo do Essencial + Séries Fiscais Eletrónicas AGT ilimitadas',
+            'POS Restauração (salas, mesas e cozinha) + Agendamentos',
+            'Gestão Financeira, Compras, Parcelas e Subscrições',
+            'Recursos Humanos completo (Folha Salarial, IRT e INSS)',
+            'CRM Kanban + WhatsApp Live Inbox + Assistente IA Copilot',
+            'Loja Virtual própria ({empresa}.sisgesc.net) e Marketplace',
+            'Multiarmazém (até 3 filiais) e suporte prioritário',
+        ],
+        ctaLabel: 'Testar Plano Profissional',
+        ctaHref: SIGESC_GETTING_STARTED_URL,
+        external: true,
+    },
+    {
+        id: 'corporativo',
+        name: 'Corporativo & Multiempresa',
+        subtitle: 'Para redes de lojas, distribuidoras, holdings e grandes operações',
+        monthlyFormatted: 'Sob consulta',
+        annualFormatted: 'Proposta anual',
+        periodLabel: '',
+        badge: 'Escala & Integração',
+        features: [
+            'Todos os 19 módulos do SIGESC Comercial sem limite de utilizadores',
+            'Filiais e armazéns ilimitados nas 18 províncias de Angola',
+            'Salas de Videoconferência HD, Agente Meta AI e Dropshipping',
+            'Integração com SIGESC HUB (Contabilidade PGC Angola)',
+            'Validação OCR antifraude (SIGESC Pagamento Inteligente)',
+            'Formação dedicada à equipa e gestor de conta em Luanda',
+        ],
+        ctaLabel: 'Solicitar proposta corporativa',
+        ctaHref: '/contact',
+        external: false,
+    },
+];
 
-    return (
-        <div className="mt-10">
-            <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">Por que escolher o SIGESC?</h2>
+const PRICING_FAQS = [
+    {
+        q: 'Quais são os métodos de pagamento aceites em Angola?',
+        a: 'Aceitamos Transferência Bancária (IBAN BAI, BFA, Millennium Atlântico, BIC), Multicaixa Express, Referência Multicaixa e pagamento presencial.',
+    },
+    {
+        q: 'Todos os planos incluem certificação oficial da AGT?',
+        a: `Sim. Todos os planos operam sobre o software certificado pela Administração Geral Tributária sob o n.º ${SIGESC_AGT_CERT_NUMBER}, incluindo exportação SAF-T (AO) e Faturação Eletrónica.`,
+    },
+    {
+        q: 'Existe período de teste gratuito antes de pagar?',
+        a: 'Sim. Pode criar a conta da sua empresa em admin.sisgesc.net/getting-started e validar os módulos com a sua equipa antes de subscrever.',
+    },
+    {
+        q: 'Sou revendedor, consultor de TI ou contabilista. Existe um plano de parceria?',
+        a: 'Sim! O Programa Parceiro SIGESC custa 40.000 Kz/mês com licenças ilimitadas (cloud e offline) para revenda e implantação, ou modalidade Freelancer sem mensalidade com 30% de comissão.',
+    },
+];
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                {benefits.map((benefit, index) => (
-                    <motion.div
-                        key={index}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: index * 0.1 }}
-                        viewport={{ once: true }}
-                        className="text-center p-6 bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow"
-                    >
-                        <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <benefit.icon className="w-7 h-7 text-blue-600" />
-                        </div>
-                        <h3 className="text-xl font-semibold mb-2">{benefit.title}</h3>
-                        <p className="text-gray-600 text-sm">{benefit.description}</p>
-                    </motion.div>
-                ))}
-            </div>
-        </div>
-    );
-};
+function formatKwanza(val: any): string {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return String(val || 'Sob consulta');
+    return `${new Intl.NumberFormat('pt-AO').format(Math.round(num))} Kz`;
+}
 
-// Componente Principal de Preços
-export const Prices = () => {
-    const { props } = usePage<{ plans: any[] }>();
-    const [isLoading, setIsLoading] = useState(true);
+export default function PricesPage() {
+    const { props } = usePage<{
+        auth: any;
+        seo?: SeoPayload;
+        plans?: any;
+    }>();
+    const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+    const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-    // Simular loading
-    React.useEffect(() => {
-        const timer = setTimeout(() => {
-            setIsLoading(false);
-        }, 800);
-
-        return () => clearTimeout(timer);
+    useEffect(() => {
+        trackEvent('view_pricing', { billing_cycle: billingCycle }, 'view_pricing', 60000);
     }, []);
 
-    const handleSelectPlan = (route: string) => {
-        router.get(route);
-    };
+    const resolvedPlans: NormalizedPlan[] = useMemo(() => {
+        const raw = Array.isArray(props.plans)
+            ? props.plans
+            : Array.isArray(props.plans?.data)
+              ? props.plans.data
+              : [];
 
-    // Dados de planos padrão caso não haja planos da API
-    const defaultPlans = useMemo(() => [
-        {
-            id: 1,
-            name: 'Básico',
-            description: 'Ideal para pequenos negócios',
-            price: '199,00',
-            features: [
-                'Todos os módulos essenciais',
-                'Até 500 vendas/mês',
-                'Clientes ilimitados',
-                'Suporte por email',
-                '5GB de armazenamento'
-            ],
-            popular: false
-        },
-        {
-            id: 2,
-            name: 'Standard',
-            description: 'Perfeito para empresas em crescimento',
-            price: '399,00',
-            features: [
-                'Todos os módulos incluídos',
-                'Vendas ilimitadas',
-                'Clientes e fornecedores ilimitados',
-                'Suporte prioritário',
-                '20GB de armazenamento',
-                'Relatórios avançados'
-            ],
-            popular: true
-        },
-        {
-            id: 3,
-            name: 'Premium',
-            description: 'Para empresas que querem o máximo',
-            price: '699,00',
-            features: [
-                'Todos os módulos + recursos avançados',
-                'Vendas ilimitadas',
-                'Usuários ilimitados',
-                'Suporte 24/7',
-                'Armazenamento ilimitado',
-                'Treinamento personalizado',
-                'Integrações premium'
-            ],
-            popular: false,
-            recommended: true
+        const validRaw = raw.filter((p: any) => {
+            const monthly = Number(p?.monthly_price ?? p?.price ?? p?.amount ?? 0);
+            const name = String(p?.name ?? p?.title ?? '').trim().toLowerCase();
+            const isEnglishCyclePlaceholder = [
+                'quarterly',
+                'semi-annual',
+                'one year',
+                'monthly plan',
+            ].includes(name);
+            return Number.isFinite(monthly) && monthly > 0 && name.length > 0 && !isEnglishCyclePlaceholder;
+        });
+
+        if (validRaw.length >= 2) {
+            return validRaw.slice(0, 4).map((p: any, idx: number) => {
+                const monthly = p.monthly_price ?? p.price ?? p.amount;
+                const annual = p.annual_price ?? p.yearly_price ?? (Number(monthly) ? Number(monthly) * 10 : null);
+                const planFeatures: string[] = Array.isArray(p.features)
+                    ? p.features.map((f: any) => (typeof f === 'string' ? f : f?.name || '')).filter(Boolean)
+                    : ANGOLA_FALLBACK_PLANS[Math.min(idx, 2)].features;
+
+                return {
+                    id: String(p.id ?? idx),
+                    name: String(p.name ?? p.title ?? `Plano ${idx + 1}`),
+                    subtitle: String(
+                        p.description ?? ANGOLA_FALLBACK_PLANS[Math.min(idx, 2)].subtitle
+                    ),
+                    monthlyFormatted: formatKwanza(monthly),
+                    annualFormatted: annual ? formatKwanza(annual) : formatKwanza(monthly),
+                    periodLabel: Number(monthly) > 0 ? '/mês' : '',
+                    highlighted: idx === 1 || Boolean(p.popular || p.recommended),
+                    badge: idx === 1 ? 'Mais Escolhido' : undefined,
+                    features:
+                        planFeatures.length > 0
+                            ? planFeatures
+                            : ANGOLA_FALLBACK_PLANS[Math.min(idx, 2)].features,
+                    ctaLabel: 'Começar agora',
+                    ctaHref: SIGESC_GETTING_STARTED_URL,
+                    external: true,
+                };
+            });
         }
-    ], []);
 
-    const plansToShow = props?.plans?.length ? props.plans : defaultPlans;
+        return ANGOLA_FALLBACK_PLANS;
+    }, [props.plans]);
 
-    return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <Helmet>
-                <title>Planos e Preços do SIGESC - Software de Gestão Comercial</title>
-                <meta
-                    name="description"
-                    content="Descubra os planos do SIGESC, o software de gestão comercial com PDV avançado, controle financeiro e gestão de estoque. Escolha o plano ideal para o seu negócio e impulsione sua eficiência."
-                />
-                <meta
-                    name="keywords"
-                    content="software de gestão, preços SIGESC, PDV avançado, controle financeiro, gestão de estoque, planos de gestão, software comercial, eficiência empresarial, gestão integrada"
-                />
-                <meta property="og:type" content="website" />
-                <link rel="canonical" href={`${SIGESC_SITE_URL}/prices`} />
-                <script type="application/ld+json">
-                    {JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "Product",
-                        "name": "SIGESC Software de Gestão",
-                        "description": "Sistema completo de gestão empresarial",
-                        "offers": {
-                            "@type": "AggregateOffer",
-                            "offerCount": plansToShow.length,
-                            "lowPrice": "199",
-                            "highPrice": "699",
-                            "priceCurrency": "BRL",
-                            "offers": plansToShow.map(plan => ({
-                                "@type": "Offer",
-                                "name": plan.name,
-                                "description": plan.description,
-                                "price": plan.price.replace(',00', '').replace('.', ''),
-                                "priceCurrency": "BRL"
-                            }))
-                        }
-                    })}
-                </script>
-            </Helmet>
-
-            <div className="text-center mb-16">
-                <motion.h1
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-4xl md:text-5xl font-bold text-gray-900 mb-6"
-                >
-                    Planos que se adaptam ao seu negócio
-                </motion.h1>
-                <motion.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="text-xl text-gray-600 max-w-3xl mx-auto"
-                >
-                    Escolha o plano ideal para sua empresa e tenha acesso a todas as ferramentas
-                    necessárias para crescer com eficiência e controle total.
-                </motion.p>
-            </div>
-
-            <AnimatePresence mode="wait">
-                {isLoading ? (
-                    <div className="flex flex-wrap justify-center gap-8">
-                        {[...Array(3)].map((_, i) => (
-                            <PriceSkeleton key={i} />
-                        ))}
-                    </div>
-                ) : (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="flex flex-wrap justify-center gap-8"
-                    >
-                        {plansToShow.map((plan, index) => (
-                            <div key={plan.id || index} className="w-full sm:w-auto">
-                                <PlanCard
-                                    title={plan.name}
-                                    description={plan.description}
-                                    price={plan.price}
-                                    popular={plan.popular}
-                                    recommended={plan.recommended}
-                                    onSelectPlan={() => handleSelectPlan('/CreateCompany/0')}
-                                />
-                            </div>
-                        ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Seção de Garantia */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="mt-16 bg-blue-50 rounded-2xl p-8 text-center"
-            >
-                <div className="inline-flex items-center bg-white rounded-full px-4 py-2 mb-4">
-                    <FiStar className="w-5 h-5 text-blue-600 mr-2" />
-                    <span className="text-blue-600 font-semibold">Garantia de 30 dias</span>
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">Experimente sem riscos</h3>
-                <p className="text-gray-700 max-w-2xl mx-auto">
-                    Se não ficar satisfeito nos primeiros 30 dias, devolvemos seu dinheiro.
-                    Sem perguntas, sem complicações.
-                </p>
-            </motion.div>
-
-            {/* Seção de FAQ */}
-            <div className="mt-20">
-                <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">Perguntas Frequentes</h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                    {[
-                        {
-                            question: "Posso mudar de plano depois?",
-                            answer: "Sim, você pode upgrade ou downgrade a qualquer momento. A diferença de valor será ajustada na próxima fatura."
-                        },
-                        {
-                            question: "Quais formas de pagamento aceitam?",
-                            answer: "Aceitamos cartão de crédito, débito automático, PIX e boleto bancário."
-                        },
-                        {
-                            question: "O sistema funciona offline?",
-                            answer: "O PDV funciona em modo offline, sincronizando os dados quando a conexão for restabelecida."
-                        },
-                        {
-                            question: "Oferecem treinamento?",
-                            answer: "Sim, todos os planos incluem treinamento inicial. Planos premium têm treinamento personalizado."
-                        }
-                    ].map((faq, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            viewport={{ once: true }}
-                            className="bg-white p-6 rounded-xl shadow-md"
-                        >
-                            <h3 className="text-lg font-semibold mb-2 text-gray-900">{faq.question}</h3>
-                            <p className="text-gray-600">{faq.answer}</p>
-                        </motion.div>
-                    ))}
-                </div>
-            </div>
-
-            {/* Seção de CTA Final */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="mt-20 text-center"
-            >
-                <h2 className="text-3xl font-bold text-gray-900 mb-6">Ainda com dúvidas?</h2>
-                <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-                    Nossa equipe está pronta para ajudar você a escolher a melhor solução para seu negócio.
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    <motion.a
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        href="/contact"
-                        className="inline-flex items-center justify-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
-                    >
-                        <FiHelpCircle className="w-5 h-5 mr-2" />
-                        Falar com Especialista
-                    </motion.a>
-
-                    <motion.a
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        href={SIGESC_GETTING_STARTED_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center px-6 py-3 border border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition-colors"
-                    >
-                        <FiPlay className="w-5 h-5 mr-2" />
-                        Demonstração Gratuita
-                    </motion.a>
-                </div>
-            </motion.div>
-        </div>
-    );
-};
-
-// Componente de página principal
-export default function PricesComponent(props: { auth: { user: User }, local: string }) {
     return (
         <UserLoggedProvider>
-            <div className='relative'>
-                <FormStateProvider>
-                    <HeaderComponent auth={props.auth} />
+            <FormStateProvider>
+                <SeoHead
+                    seo={props.seo}
+                    fallbackTitle={`Planos e Preços SIGESC Angola | Software Certificado AGT ${SIGESC_AGT_CERT_NUMBER}`}
+                    fallbackDescription="Consulte os planos em Kwanzas (AOA) do SIGESC Comercial certificado pela AGT em Angola: PDV, Faturação Eletrónica, Stock, Restauração, IA, WhatsApp e RH."
+                />
+                <HeaderComponent auth={props.auth} />
 
-                    <Helmet>
-                        <title>Planos e Preços do SIGESC - Software de Gestão Comercial</title>
-                        <meta
-                            name="description"
-                            content="Descubra os planos do SIGESC, o software de gestão comercial com PDV avançado, controle financeiro e gestão de estoque. Escolha o plano ideal para o seu negócio e impulsione sua eficiência."
-                        />
-                        <meta
-                            name="keywords"
-                            content="software de gestão, preços SIGESC, PDV avançado, controle financeiro, gestão de estoque, planos de gestão, software comercial, eficiência empresarial, gestão integrada"
-                        />
-                    </Helmet>
+                <main className="bg-white text-[#0b1e2d] antialiased">
+                    {/* Hero */}
+                    <section className="bg-[#072030] pt-14 pb-16 text-white sm:pt-20 sm:pb-20">
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <div className="mx-auto max-w-3xl text-center">
+                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7dd3fc]">
+                                    Preços Transparentes em Kwanzas (AOA) · AGT {SIGESC_AGT_CERT_NUMBER}
+                                </p>
+                                <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight sm:text-5xl">
+                                    Planos dimensionados para cada fase da sua empresa em Angola
+                                </h1>
+                                <p className="mt-4 text-base text-white/80 sm:text-lg">
+                                    Sem taxas escondidas de instalação. Inclui atualizações fiscais da AGT, cópias de segurança na cloud e suporte local especializado.
+                                </p>
 
-                    <main className="mt-10 bg-gradient-to-b from-blue-50 to-white py-16">
-                        <Prices />
-                    </main>
+                                <div className="mt-8 inline-flex rounded-lg border border-white/15 bg-white/10 p-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setBillingCycle('monthly');
+                                            trackEvent('select_billing_cycle', {
+                                                billing_cycle: 'monthly',
+                                            });
+                                        }}
+                                        className={`rounded-md px-5 py-2 text-xs font-semibold transition sm:text-sm ${
+                                            billingCycle === 'monthly'
+                                                ? 'bg-white text-[#072030] shadow-sm'
+                                                : 'text-white/80 hover:text-white'
+                                        }`}
+                                    >
+                                        Subscrição Mensal
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setBillingCycle('annual');
+                                            trackEvent('select_billing_cycle', {
+                                                billing_cycle: 'annual',
+                                            });
+                                        }}
+                                        className={`rounded-md px-5 py-2 text-xs font-semibold transition sm:text-sm ${
+                                            billingCycle === 'annual'
+                                                ? 'bg-white text-[#072030] shadow-sm'
+                                                : 'text-white/80 hover:text-white'
+                                        }`}
+                                    >
+                                        Subscrição Anual (2 meses oferta)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
 
-                    <FooterComponent />
-                </FormStateProvider>
-            </div>
+                    {/* Plans Cards */}
+                    <section className="bg-[#f3f7fa] py-16 sm:py-20">
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <div className="grid gap-8 lg:grid-cols-3">
+                                {resolvedPlans.map((plan) => {
+                                    const displayPrice =
+                                        billingCycle === 'annual'
+                                            ? plan.annualFormatted
+                                            : plan.monthlyFormatted;
+                                    const displayPeriod =
+                                        !plan.periodLabel
+                                            ? ''
+                                            : billingCycle === 'annual'
+                                              ? '/ano'
+                                              : plan.periodLabel;
+
+                                    return (
+                                        <article
+                                            key={plan.id}
+                                            className={`flex flex-col rounded-2xl p-8 transition ${
+                                                plan.highlighted
+                                                    ? 'bg-[#072030] text-white shadow-xl'
+                                                    : 'border border-slate-200 bg-white text-slate-900 shadow-sm'
+                                            }`}
+                                        >
+                                            <div className="flex items-center justify-between gap-2">
+                                                <h2 className="font-serif text-2xl font-semibold">
+                                                    {plan.name}
+                                                </h2>
+                                                {plan.badge && (
+                                                    <span
+                                                        className={`rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${
+                                                            plan.highlighted
+                                                                ? 'bg-[#0284c7] text-white'
+                                                                : 'bg-slate-100 text-slate-700'
+                                                        }`}
+                                                    >
+                                                        {plan.badge}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <p
+                                                className={`mt-2 text-sm leading-relaxed ${
+                                                    plan.highlighted
+                                                        ? 'text-white/75'
+                                                        : 'text-slate-600'
+                                                }`}
+                                            >
+                                                {plan.subtitle}
+                                            </p>
+
+                                            <div className="my-7 border-y border-current/10 py-6">
+                                                <span className="font-serif text-4xl font-semibold">
+                                                    {displayPrice}
+                                                </span>
+                                                {displayPeriod && (
+                                                    <span
+                                                        className={`ml-1.5 text-sm ${
+                                                            plan.highlighted
+                                                                ? 'text-white/65'
+                                                                : 'text-slate-500'
+                                                        }`}
+                                                    >
+                                                        {displayPeriod}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <ul className="mb-8 flex-1 space-y-3 text-sm">
+                                                {plan.features.map((feat) => (
+                                                    <li
+                                                        key={feat}
+                                                        className="flex items-start gap-2.5"
+                                                    >
+                                                        <FiCheck
+                                                            className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                                                plan.highlighted
+                                                                    ? 'text-[#7dd3fc]'
+                                                                    : 'text-[#0284c7]'
+                                                            }`}
+                                                        />
+                                                        <span
+                                                            className={
+                                                                plan.highlighted
+                                                                    ? 'text-white/90'
+                                                                    : 'text-slate-700'
+                                                            }
+                                                        >
+                                                            {feat}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+
+                                            {plan.external ? (
+                                                <a
+                                                    href={decorateOutboundUrl(plan.ctaHref, {
+                                                        plan: plan.id,
+                                                        cycle: billingCycle,
+                                                    })}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className={`inline-flex w-full items-center justify-center gap-2 rounded-md px-5 py-3.5 text-sm font-semibold transition ${
+                                                        plan.highlighted
+                                                            ? 'bg-[#0284c7] text-white hover:bg-[#0369a1]'
+                                                            : 'bg-[#072030] text-white hover:bg-[#0c3148]'
+                                                    }`}
+                                                >
+                                                    <span>{plan.ctaLabel}</span>
+                                                    <FiArrowUpRight className="h-4 w-4" />
+                                                </a>
+                                            ) : (
+                                                <Link
+                                                    href={`/contact?intent=pricing&product=comercial&plan=${encodeURIComponent(
+                                                        plan.id
+                                                    )}&cycle=${billingCycle}`}
+                                                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#072030] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0c3148]"
+                                                >
+                                                    <span>{plan.ctaLabel}</span>
+                                                    <FiArrowRight className="h-4 w-4" />
+                                                </Link>
+                                            )}
+                                        </article>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Partner & Sectorial Products Callout */}
+                            <div className="mt-12 grid gap-6 md:grid-cols-2">
+                                <div className="rounded-xl border border-slate-200 bg-white p-7">
+                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0284c7]">
+                                        Programa Parceiro & Revenda
+                                    </p>
+                                    <h3 className="mt-2 font-serif text-xl font-semibold text-slate-900">
+                                        40.000 Kz/mês com licenças ilimitadas (cloud e offline)
+                                    </h3>
+                                    <p className="mt-2 text-sm text-slate-600">
+                                        Revenda e implemente o SIGESC nos seus clientes empresariais ou atue como Freelancer com 30% de comissão sem mensalidade.
+                                    </p>
+                                    <Link
+                                        href="/parceria"
+                                        className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#072030] hover:text-[#0284c7]"
+                                    >
+                                        <span>Ver condições de Parceria</span>
+                                        <FiArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </div>
+
+                                <div className="rounded-xl border border-slate-200 bg-white p-7">
+                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0284c7]">
+                                        Produtos Sectoriais & API
+                                    </p>
+                                    <h3 className="mt-2 font-serif text-xl font-semibold text-slate-900">
+                                        Hospitalar, Odonto, Escolar, Hotelaria, Pagamentos & API
+                                    </h3>
+                                    <p className="mt-2 text-sm text-slate-600">
+                                        Precisa de licenciamento específico para clínica, consultório dentário, escola, hotel, validação OCR ou API para Developers?
+                                    </p>
+                                    <div className="mt-4 flex flex-wrap gap-4">
+                                        <Link
+                                            href="/produtos"
+                                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#072030] hover:text-[#0284c7]"
+                                        >
+                                            <span>Explorar os 8 produtos</span>
+                                            <FiArrowRight className="h-4 w-4" />
+                                        </Link>
+                                        <a
+                                            href={buildContextualWhatsAppUrl(
+                                                'Olá! Estou na página de Preços em sisgesc.net e gostaria de pedir uma cotação para os produtos do ecossistema SIGESC.'
+                                            )}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 text-sm font-semibold text-[#0284c7] hover:underline"
+                                        >
+                                            <span>Pedir cotação no WhatsApp</span>
+                                            <FiArrowUpRight className="h-4 w-4" />
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* FAQs */}
+                    <section className="bg-white py-16 sm:py-20">
+                        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+                            <h2 className="font-serif text-3xl font-semibold text-slate-900">
+                                Perguntas frequentes sobre subscrição e pagamentos
+                            </h2>
+                            <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+                                {PRICING_FAQS.map((item, idx) => {
+                                    const open = openFaq === idx;
+                                    return (
+                                        <div key={item.q}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setOpenFaq(open ? null : idx)}
+                                                className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                                            >
+                                                <span className="text-base font-semibold text-slate-900">
+                                                    {item.q}
+                                                </span>
+                                                <FiChevronDown
+                                                    className={`h-5 w-5 shrink-0 text-slate-500 transition-transform ${
+                                                        open ? 'rotate-180' : ''
+                                                    }`}
+                                                />
+                                            </button>
+                                            {open && (
+                                                <p className="pb-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                                                    {item.a}
+                                                </p>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                <FooterComponent />
+            </FormStateProvider>
         </UserLoggedProvider>
     );
 }

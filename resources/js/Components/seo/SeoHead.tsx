@@ -43,9 +43,15 @@ export default function SeoHead({ seo, fallbackTitle, fallbackDescription }: Pro
             {seo?.keywords && <meta name="keywords" content={seo.keywords} />}
             {seo?.robots && <meta name="robots" content={seo.robots} />}
             {seo?.canonical && <link rel="canonical" href={seo.canonical} />}
+            {seo?.canonical && <link rel="alternate" hrefLang="pt-AO" href={seo.canonical} />}
+            {seo?.canonical && <link rel="alternate" hrefLang="pt" href={seo.canonical} />}
+            {seo?.canonical && <link rel="alternate" hrefLang="x-default" href={seo.canonical} />}
+            <meta property="og:site_name" content="SIGESC" />
+            <meta property="og:locale" content="pt_AO" />
             <meta property="og:title" content={title} />
             {description && <meta property="og:description" content={description} />}
             {seo?.og_image && <meta property="og:image" content={seo.og_image} />}
+            {seo?.og_image && <meta property="og:image:alt" content={title} />}
             {seo?.og_type && <meta property="og:type" content={seo.og_type} />}
             {seo?.canonical && <meta property="og:url" content={seo.canonical} />}
             {seo?.article?.published_time && (

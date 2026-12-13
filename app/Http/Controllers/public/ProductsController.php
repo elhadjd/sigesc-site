@@ -5,8 +5,6 @@ namespace App\Http\Controllers\public;
 use App\Http\Controllers\Controller;
 use App\Services\Seo\PublicPageContent;
 use App\Services\Seo\SeoBuilder;
-use App\Support\HospitalarMedia;
-use App\Support\HubMedia;
 use Illuminate\Http\Request;
 
 class ProductsController extends Controller
@@ -35,42 +33,77 @@ class ProductsController extends Controller
         );
     }
 
+    public function comercial(Request $request)
+    {
+        return $this->renderProduct($request, 'comercial');
+    }
+
     public function hospitalar(Request $request)
     {
-        $product = $this->content->hospitalarProduct();
+        return $this->renderProduct($request, 'hospitalar');
+    }
 
-        return $this->renderPublicPage(
-            $request,
-            'produtos/hospitalar',
-            [
-                'seo' => $this->seo->forHospitalar(),
-                'prerender' => $this->content->hospitalar(),
-                'product' => $product,
-            ],
-            'seo.hospitalar',
-            [
-                'product' => $product,
-                'screenshots' => HospitalarMedia::all(),
-            ]
-        );
+    public function clinica(Request $request)
+    {
+        return $this->renderProduct($request, 'hospitalar');
+    }
+
+    public function odonto(Request $request)
+    {
+        return $this->renderProduct($request, 'odonto');
+    }
+
+    public function escolar(Request $request)
+    {
+        return $this->renderProduct($request, 'escolar');
+    }
+
+    public function hotelaria(Request $request)
+    {
+        return $this->renderProduct($request, 'hotelaria');
+    }
+
+    public function hotel(Request $request)
+    {
+        return $this->renderProduct($request, 'hotelaria');
+    }
+
+    public function pagamentoInteligente(Request $request)
+    {
+        return $this->renderProduct($request, 'pagamento-inteligente');
+    }
+
+    public function developers(Request $request)
+    {
+        return $this->renderProduct($request, 'developers');
     }
 
     public function hub(Request $request)
     {
-        $product = $this->content->hubProduct();
+        return $this->renderProduct($request, 'hub');
+    }
+
+    protected function renderProduct(Request $request, string $slug)
+    {
+        $product = $this->content->ecosystemProduct($slug);
+        $catalog = $this->content->productsCatalog();
 
         return $this->renderPublicPage(
             $request,
-            'produtos/hub',
+            "produtos/{$slug}",
             [
-                'seo' => $this->seo->forHub(),
-                'prerender' => $this->content->hub(),
+                'seo' => $this->seo->forEcosystemProduct($slug),
+                'prerender' => $this->content->ecosystemProductPrerender($slug),
                 'product' => $product,
+                'siblingProducts' => array_values(array_filter(
+                    $catalog,
+                    fn (array $item) => ($item['slug'] ?? '') !== $slug
+                )),
             ],
-            'seo.hub',
+            'seo.product',
             [
                 'product' => $product,
-                'screenshots' => HubMedia::all(),
+                'screenshots' => $product['screenshots'],
             ]
         );
     }

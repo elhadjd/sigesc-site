@@ -15,48 +15,33 @@ class shopController extends Controller
 
     public function index(Request $request, $page = null)
     {
-        $seo = $this->seo->forShop($page);
+        abort_unless($page === null || $page === 'index', 404);
+
+        $seo = $this->seo->forShop(null);
         $prerender = [
-            'kicker' => 'Loja',
-            'headline' => $page ? ucwords(str_replace(['-', '_'], ' ', $page)).' | Loja SIGESC' : 'Loja SIGESC',
-            'lead' => 'Livros, recursos e produtos para empresários e gestores que usam o SIGESC em Angola.',
+            'kicker' => 'Equipamentos POS & Hardware Fiscal',
+            'headline' => 'Equipamentos POS compatíveis com o SIGESC em Angola',
+            'lead' => 'Impressoras térmicas de 80mm/58mm, leitores de código de barras 1D/2D, terminais touch para restauração e gavetas de dinheiro testados com o PDV SIGESC.',
             'links' => [
-                ['href' => url('/shop'), 'label' => 'Início da loja'],
-                ['href' => url('/shop/books/audio-books'), 'label' => 'Audiolivros'],
-                ['href' => url('/blog/posts'), 'label' => 'Blog'],
-                ['href' => url('/contact'), 'label' => 'Contacto'],
+                ['href' => url('/modules/ponto-de-venda'), 'label' => 'Conhecer PDV SIGESC'],
+                ['href' => url('/modules/restaurantes'), 'label' => 'POS Restauração'],
+                ['href' => url('/contact?intent=hardware'), 'label' => 'Pedir cotação de equipamentos'],
             ],
         ];
 
-        $component = $page ? "shop/{$page}" : 'shop/index';
-
-        return $this->renderPublicPage($request, $component, [
+        return $this->renderPublicPage($request, 'shop/index', [
             'local' => app()->getLocale(),
             'seo' => $seo,
             'prerender' => $prerender,
         ]);
     }
 
-    public function audioBooksPage(Request $request)
+    public function audioBooksPage()
     {
-        $seo = $this->seo->forShop('audio-books');
-        $books = book::all();
-
-        return $this->renderPublicPage($request, 'shop/books/audio-books', [
-            'local' => app()->getLocale(),
-            'books' => $books,
-            'seo' => $seo,
-            'prerender' => [
-                'headline' => 'Audiolivros SIGESC',
-                'lead' => 'Recursos em áudio para formação e gestão empresarial.',
-                'links' => [
-                    ['href' => url('/shop'), 'label' => 'Voltar à loja'],
-                ],
-            ],
-        ]);
+        return redirect('/shop', 301);
     }
 
-    public function downloadAudioBooks($local, book $book)
+    public function downloadAudioBooks(book $book)
     {
         $filePath = storage_path("app/public/videos/{$book->url_download}");
 

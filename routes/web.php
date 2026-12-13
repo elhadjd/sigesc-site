@@ -85,7 +85,15 @@ Route::prefix('carreiras')->name('careers.')->group(function () {
 
 Route::prefix('produtos')->name('produtos.')->group(function () {
     Route::get('', [ProductsController::class, 'index'])->name('index');
+    Route::get('comercial', [ProductsController::class, 'comercial'])->name('comercial');
     Route::get('hospitalar', [ProductsController::class, 'hospitalar'])->name('hospitalar');
+    Route::get('clinica', [ProductsController::class, 'clinica'])->name('clinica');
+    Route::get('odonto', [ProductsController::class, 'odonto'])->name('odonto');
+    Route::get('escolar', [ProductsController::class, 'escolar'])->name('escolar');
+    Route::get('hotelaria', [ProductsController::class, 'hotelaria'])->name('hotelaria');
+    Route::get('hotel', [ProductsController::class, 'hotel'])->name('hotel');
+    Route::get('pagamento-inteligente', [ProductsController::class, 'pagamentoInteligente'])->name('pagamento-inteligente');
+    Route::get('developers', [ProductsController::class, 'developers'])->name('developers');
     Route::get('hub', [ProductsController::class, 'hub'])->name('hub');
 });
 
@@ -126,6 +134,11 @@ Route::controller(AuthenticatedSessionController::class)->group(function () {
 Route::controller(modules::class)->group(function () {
     Route::get('solutions', 'page')->name('solutions');
     Route::get('modules/{module}', 'index')->name('modules');
+    Route::get('faturacao-eletronica-agt', 'index')->defaults('module', 'faturacao-eletronica-agt')->name('feature.agt-fe');
+    Route::get('inteligencia-artificial', 'index')->defaults('module', 'inteligencia-artificial')->name('feature.ia');
+    Route::get('whatsapp-omnicanal', 'index')->defaults('module', 'whatsapp-e-omnicanal')->name('feature.whatsapp');
+    Route::get('pos-restauracao', 'index')->defaults('module', 'restaurantes')->name('feature.restaurantes');
+    Route::get('faturas-parceladas', 'index')->defaults('module', 'faturas-parceladas-e-subscricoes')->name('feature.parcelas');
 });
 
 Route::prefix('downloads')->group(function () {
@@ -154,7 +167,7 @@ Route::controller(RegisteredUserController::class)->group(function () {
 });
 
 Route::controller(contactController::class)->group(function () {
-    Route::post('contact/sendMessage', 'senMessage');
+    Route::post('contact/sendMessage', 'senMessage')->middleware('throttle:10,1');
     Route::get('/contact', 'index');
 });
 
@@ -163,21 +176,23 @@ Route::controller(pricesController::class)->group(function () {
     Route::get('/CreateCompany/{plan}', 'newCompanyPage');
 });
 
-
 Route::controller(CompanyController::class)->group(function () {
-    Route::post('/register/company', 'register');
+    Route::post('/register/company', 'register')->middleware('throttle:10,1');
 });
 
 Route::controller(paymentsController::class)->group(function () {
     Route::get('/payments/{fiscalIdentification?}/{email?}', 'index');
 });
 
+Route::redirect('/privacy', '/resources/privacy', 301);
+Route::redirect('/terms', '/resources/terms', 301);
+
 Route::controller(ResourcesController::class)->group(function () {
-    Route::get('resources/{resource}', 'index')->name('resources');
     Route::get('resources/learningCenter/posts', 'learningCenter')->name('learningCenter');
+    Route::get('resources/{resource}', 'index')->name('resources');
 });
 
-Route::controller(ChatController::class)->group(function () {
+Route::controller(ChatController::class)->middleware('throttle:25,1')->group(function () {
     Route::get('new-chat/{sessionUser?}', 'index');
     Route::post('/chat-conversation/{session}', 'create');
     Route::post('chat-end', 'EndChat');
@@ -194,7 +209,7 @@ Route::controller(shopController::class)->group(function () {
 });
 
 Route::controller(NewsletterController::class)->group(function () {
-    Route::post('/newsletter/new-email', 'register')->name('new-newsletter');
+    Route::post('/newsletter/new-email', 'register')->middleware('throttle:10,1')->name('new-newsletter');
     Route::get('/newsletter/unsigned/{newsletter}', 'destroy')->name('destroy-newsletter');
 });
 
@@ -252,7 +267,15 @@ Route::middleware(['auth', 'ai-content-admin'])
     });
 
 Route::fallback(function () {
-    return Inertia::render('dashboard', [
-        'local' => app()->getLocale()
+    $seo = app(\App\Services\Seo\SeoBuilder::class)->forPage([
+        'title' => 'Página não encontrada (404) | SIGESC Angola',
+        'description' => 'A página solicitada não foi encontrada no portal oficial do SIGESC em Angola.',
+        'path' => '/'.ltrim(request()->path(), '/'),
+        'robots' => 'noindex,nofollow',
+    ]);
+
+    return Inertia::render('errors/NotFound', [
+        'local' => app()->getLocale(),
+        'seo' => $seo,
     ])->toResponse(request())->setStatusCode(404);
 });

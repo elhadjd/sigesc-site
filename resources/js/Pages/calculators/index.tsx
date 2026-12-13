@@ -144,17 +144,22 @@ export default function CalculatorsIndex({
                         >
                             <div className="space-y-4">
                                 {tab === 'irt_grupo_a' && (
-                                    <Field label="Rendimento bruto mensal (Kz)">
-                                        <input
-                                            type="number"
-                                            min={0}
-                                            step="0.01"
-                                            required
-                                            value={grossMonthly}
-                                            onChange={(e) => setGrossMonthly(e.target.value)}
-                                            className="field"
-                                        />
-                                    </Field>
+                                    <div className="space-y-2">
+                                        <Field label="Matéria coletável mensal — após INSS 3% (Kz)">
+                                            <input
+                                                type="number"
+                                                min={0}
+                                                step="0.01"
+                                                required
+                                                value={grossMonthly}
+                                                onChange={(e) => setGrossMonthly(e.target.value)}
+                                                className="field"
+                                            />
+                                        </Field>
+                                        <p className="text-xs text-slate-500">
+                                            Nota fiscal: Em Angola (Lei n.º 14/25), deduz-se primeiro 3% de Segurança Social (INSS trabalhador) ao salário base para obter a matéria coletável sujeita aos escalões de IRT.
+                                        </p>
+                                    </div>
                                 )}
 
                                 {tab === 'irt_grupo_c' && (

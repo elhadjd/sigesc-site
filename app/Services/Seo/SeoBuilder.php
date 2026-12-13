@@ -14,7 +14,7 @@ class SeoBuilder
     public function defaults(array $overrides = []): array
     {
         $siteName = 'SIGESC';
-        $url = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $url = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
         $geo = app(GeoManifest::class);
         $coreLd = $geo->coreJsonLd();
 
@@ -26,12 +26,12 @@ class SeoBuilder
 
         $base = [
             'site_name' => $siteName,
-            'title' => 'SIGESC - Software de Gestão Integrado para Empresas',
-            'description' => (string) (config('geo.brand.description') ?: 'O SIGESC é o software de gestão comercial completo para pequenas e médias empresas. Gerencie PDV, estoque, finanças e compras em uma única plataforma.'),
+            'title' => 'SIGESC — Software de Gestão e Faturação Certificado AGT em Angola',
+            'description' => (string) (config('geo.brand.description') ?: 'O SIGESC é o software de gestão comercial e faturação eletrónica certificado pela AGT para empresas em Angola. Gira PDV, stock, finanças, RH e compras numa única plataforma.'),
             'keywords' => $geo->keywordsCsv(),
             'canonical' => $url,
             'og_type' => 'website',
-            'og_image' => config('sigesc.logo_url'),
+            'og_image' => config('sigesc.social_og_image', $url.'/img/comercial/dashboard.png'),
             'robots' => 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
             'twitter_card' => 'summary_large_image',
             'locale' => 'pt_AO',
@@ -138,7 +138,7 @@ class SeoBuilder
                     '@type' => 'ListItem',
                     'position' => 1,
                     'name' => 'Início',
-                    'item' => rtrim(config('app.url') ?: config('sigesc.site_url'), '/'),
+                    'item' => rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/'),
                 ],
                 [
                     '@type' => 'ListItem',
@@ -198,7 +198,7 @@ class SeoBuilder
      */
     public function forPage(array $page): array
     {
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
         $path = $page['path'] ?? '/';
         $canonical = str_starts_with($path, 'http') ? $path : $base.'/'.ltrim($path, '/');
         $canonical = rtrim($canonical, '/') ?: $base;
@@ -237,7 +237,7 @@ class SeoBuilder
         ];
 
         if (! empty($page['og_image'])) {
-            $payload['og_image'] = $page['og_image'];
+            $payload['og_image'] = $this->absoluteUrl((string) $page['og_image']);
         }
 
         if (! empty($page['robots'])) {
@@ -277,45 +277,95 @@ class SeoBuilder
     public function forSolutions(): array
     {
         $agt = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
 
         return $this->forPage([
-            'title' => "Soluções SIGESC | Faturação Certificada AGT {$agt} e Módulos",
-            'description' => "Soluções SIGESC com faturação eletrónica certificada AGT ({$agt}): PDV, stock, RH, finanças, logística, loja virtual e dropshipping para empresas em Angola.",
+            'title' => "Soluções e Módulos SIGESC | Faturação Eletrónica AGT {$agt}, IA, PDV, Restauração & WhatsApp",
+            'description' => "Explore os 19 módulos integrados do SIGESC Comercial em Angola: Faturação Eletrónica AGT ({$agt}), IA Copilot, WhatsApp Live Inbox, PDV, Restauração, Stock, RH (IRT/INSS) e Loja Virtual.",
             'path' => '/solutions',
+            'og_image' => $base.'/img/comercial/dashboard.png',
             'keywords' => app(GeoManifest::class)->keywordsCsv(),
             'faq' => array_slice(config('geo.faqs', []), 0, 4),
         ]);
     }
 
-    public function forModule(string $moduleName): array
+    public function forModule(string $moduleNameOrSlug): array
     {
-        $slug = Str::slug($moduleName);
-        $catalog = collect(config('sigesc_modules', []))
-            ->first(fn (array $m) => ($m['slug'] ?? '') === $slug
-                || strcasecmp((string) ($m['name'] ?? ''), $moduleName) === 0);
+        $content = app(PublicPageContent::class);
+        $resolved = $content->resolveModule($moduleNameOrSlug);
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
+        $agt = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
 
-        if (($catalog['slug'] ?? $slug) === 'crm') {
-            return $this->forCrm();
+        if (! $resolved) {
+            $slug = Str::slug($moduleNameOrSlug);
+
+            return $this->forPage([
+                'title' => "Módulo {$moduleNameOrSlug} | SIGESC Angola",
+                'description' => "Conheça o módulo {$moduleNameOrSlug} integrado ao ERP SIGESC Comercial certificado pela AGT ({$agt}) em Angola.",
+                'path' => '/modules/'.$slug,
+                'og_image' => $base.'/img/comercial/dashboard.png',
+                'keywords' => "SIGESC {$moduleNameOrSlug}, módulo gestão, software Angola",
+            ]);
         }
 
-        if (in_array($catalog['slug'] ?? $slug, ['chamadas-e-conferencias', 'conferencias', 'chamadas'], true)) {
-            return $this->forConferences();
-        }
-
-        if (($catalog['slug'] ?? $slug) === 'marketplace') {
-            return $this->forMarketplace();
-        }
-
-        $description = $catalog['description']
-            ?? "Saiba como o módulo {$moduleName} do SIGESC ajuda a gerir o seu negócio em Angola com eficiência e conformidade.";
-        $keywords = $catalog['keywords']
-            ?? "SIGESC {$moduleName}, módulo gestão, software Angola";
+        $slug = $resolved['slug'];
+        $url = $base.'/modules/'.$slug;
+        $image = $base.($resolved['image'] ?? '/img/comercial/dashboard.png');
 
         return $this->forPage([
-            'title' => "Módulo {$moduleName} | SIGESC Angola",
-            'description' => $description,
-            'path' => '/modules/'.($catalog['slug'] ?? $slug),
-            'keywords' => $keywords,
+            'title' => "{$resolved['name']} | SIGESC Comercial Angola (AGT {$agt})",
+            'description' => $resolved['description'],
+            'path' => '/modules/'.$slug,
+            'og_image' => $image,
+            'keywords' => $resolved['keywords'] ?? "SIGESC {$resolved['name']}, software gestão Angola",
+            'faq' => $resolved['faqs'] ?? [],
+            'extra_json_ld' => [
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'SoftwareApplication',
+                    'name' => 'SIGESC — '.$resolved['name'],
+                    'applicationCategory' => 'BusinessApplication',
+                    'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
+                    'inLanguage' => 'pt-AO',
+                    'description' => $resolved['description'],
+                    'url' => $url,
+                    'image' => $image,
+                    'offers' => [
+                        '@type' => 'AggregateOffer',
+                        'url' => $base.'/prices',
+                        'priceCurrency' => 'AOA',
+                        'lowPrice' => '15000',
+                        'highPrice' => '28500',
+                        'offerCount' => 3,
+                        'availability' => 'https://schema.org/InStock',
+                    ],
+                    'featureList' => $resolved['highlights'] ?? [],
+                ],
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => [
+                        [
+                            '@type' => 'ListItem',
+                            'position' => 1,
+                            'name' => 'Início',
+                            'item' => $base,
+                        ],
+                        [
+                            '@type' => 'ListItem',
+                            'position' => 2,
+                            'name' => 'Soluções & Módulos',
+                            'item' => $base.'/solutions',
+                        ],
+                        [
+                            '@type' => 'ListItem',
+                            'position' => 3,
+                            'name' => $resolved['name'],
+                            'item' => $url,
+                        ],
+                    ],
+                ],
+            ],
         ]);
     }
 
@@ -323,7 +373,7 @@ class SeoBuilder
     {
         $agt = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
         $hero = \App\Support\MarketplaceMedia::heroSrc();
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
         $url = $base.'/modules/marketplace';
         $marketplaceUrl = (string) config('sigesc.marketplace_home_url', 'https://marketplace.sisgesc.net/marketplace');
 
@@ -421,7 +471,7 @@ class SeoBuilder
     {
         $agt = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
         $hero = \App\Support\ConferenceMedia::heroSrc();
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
         $url = $base.'/modules/chamadas-e-conferencias';
 
         $faqs = [
@@ -509,7 +559,7 @@ class SeoBuilder
     {
         $agt = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
         $hero = \App\Support\CrmScreenshots::heroSrc();
-        $url = rtrim(config('app.url') ?: config('sigesc.site_url'), '/').'/modules/crm';
+        $url = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/').'/modules/crm';
 
         $faqs = [
             [
@@ -562,10 +612,10 @@ class SeoBuilder
                     'operatingSystem' => 'Web, Windows',
                     'description' => 'Módulo CRM do SIGESC: pipeline, contactos, WhatsApp, email e relatórios para PME em Angola.',
                     'url' => $url,
-                    'image' => $hero ? (rtrim(config('app.url') ?: config('sigesc.site_url'), '/').$hero) : config('sigesc.logo_url'),
+                    'image' => $hero ? (rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/').$hero) : config('sigesc.logo_url'),
                     'offers' => [
                         '@type' => 'Offer',
-                        'url' => rtrim(config('app.url') ?: config('sigesc.site_url'), '/').'/prices',
+                        'url' => rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/').'/prices',
                         'priceCurrency' => 'AOA',
                         'availability' => 'https://schema.org/InStock',
                         'areaServed' => [
@@ -586,7 +636,7 @@ class SeoBuilder
         ];
 
         if ($hero) {
-            $payload['og_image'] = rtrim(config('app.url') ?: config('sigesc.site_url'), '/').$hero;
+            $payload['og_image'] = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/').$hero;
         }
 
         return $this->forPage($payload);
@@ -723,255 +773,190 @@ class SeoBuilder
     public function forProducts(): array
     {
         $agt = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
-        $clinic = (string) config('sigesc.clinic_url', 'https://clinic.sisgesc.net');
-        $hub = (string) config('sigesc.hub_url', 'https://hub.sisgesc.net');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
+        $definitions = (array) config('sigesc_products.products', []);
 
         $faqs = [
             [
-                'question' => 'Além da faturação, que produtos a SIGESC tem?',
-                'answer' => 'O ecossistema inclui o SIGESC (faturação e gestão de empresas), o SIGESC Hospitalar para clínicas e hospitais (clinic.sisgesc.net) e o SIGESC HUB para multiempresa e contabilidade (hub.sisgesc.net).',
+                'question' => 'Que produtos compõem o ecossistema SIGESC em Angola?',
+                'answer' => 'O ecossistema SIGESC inclui 8 soluções integradas: SIGESC Comercial (ERP certificado AGT '.$agt.'), SIGESC Hospitalar & Clínica, SIGESC Odonto, SIGESC Escolar, SIGESC Hotelaria, SIGESC Pagamento Inteligente (OCR antifraude), SIGESC para Developers (API Fiscal AGT) e SIGESC HUB (multiempresa e contabilidade PGC).',
             ],
             [
-                'question' => 'O que é o SIGESC Hospitalar?',
-                'answer' => 'É o software de gestão hospitalar e clínica: recepção, agenda, triagem, consultas, laboratório, farmácia e faturação — em clinic.sisgesc.net, com teste de 3 dias.',
+                'question' => 'Os produtos sectoriais (Clínica, Escolar e Hotelaria) emitem faturas certificadas pela AGT?',
+                'answer' => 'Sim. Todos os produtos do ecossistema comunicam com o motor central certificado pela AGT (FE/323/AGT/2026), garantindo conformidade fiscal em Kwanzas (AOA).',
             ],
             [
-                'question' => 'O que é o SIGESC HUB?',
-                'answer' => 'É a plataforma multiempresa e de contabilidade: consolida várias empresas SIGESC num único painel e inclui plano de contas, diários, balancetes e reconciliação em hub.sisgesc.net.',
+                'question' => 'O que é o SIGESC Pagamento Inteligente?',
+                'answer' => 'É o motor de extração OCR e verificação antifraude de comprovativos bancários angolanos (BAI, BFA, Atlântico, BIC e Multicaixa Express), validando IBAN, montante, referência e duplicação.',
             ],
             [
-                'question' => 'Onde ver todos os produtos?',
-                'answer' => 'Em sisgesc.net/produtos — com páginas dedicadas a Hospitalar e HUB, além do SIGESC principal.',
+                'question' => 'Existe API para integrar faturação eletrónica AGT noutros softwares?',
+                'answer' => 'Sim. O SIGESC para Developers disponibiliza uma API REST moderna com ambiente Sandbox gratuito, chaves API, gestão multi-comerciante e webhooks.',
             ],
         ];
 
+        $listElements = [];
+        $pos = 1;
+        foreach ($definitions as $slug => $def) {
+            $listElements[] = [
+                '@type' => 'ListItem',
+                'position' => $pos++,
+                'name' => $def['name'] ?? $slug,
+                'url' => $base.'/produtos/'.$slug,
+            ];
+        }
+
         return $this->forPage([
-            'title' => 'Produtos SIGESC | Faturação, Hospitalar e HUB Multiempresa',
-            'description' => "Conheça os produtos SIGESC: faturação e gestão de empresas (certificado AGT {$agt}), SIGESC Hospitalar para clínicas e hospitais, e SIGESC HUB multiempresa com contabilidade.",
+            'title' => 'Produtos SIGESC | ERP Comercial, Hospitalar, Odonto, Escolar, Hotelaria, Pagamentos, API & HUB',
+            'description' => "Conheça os 8 produtos do ecossistema SIGESC em Angola: ERP Comercial (AGT {$agt}), Hospitalar & Clínica, Odonto, Escolar, Hotelaria PMS, Pagamento Inteligente OCR, API para Developers e HUB Contabilidade.",
             'path' => '/produtos',
+            'og_image' => $base.'/img/comercial/dashboard.png',
             'keywords' => implode(', ', [
                 'produtos SIGESC',
+                'ecossistema SIGESC Angola',
+                'SIGESC Comercial',
                 'SIGESC Hospitalar',
+                'SIGESC Odonto',
+                'SIGESC Escolar',
+                'SIGESC Hotelaria',
+                'SIGESC Pagamento Inteligente',
+                'SIGESC para Developers',
                 'SIGESC HUB',
-                'software clínicas Angola',
-                'software hospitalar Angola',
-                'multiempresa SIGESC',
-                'contabilidade SIGESC',
-                'clinic.sisgesc.net',
-                'hub.sisgesc.net',
-                'ecossistema SIGESC',
+                'software gestão Angola',
             ]),
             'faq' => $faqs,
             'extra_json_ld' => [
                 [
                     '@context' => 'https://schema.org',
                     '@type' => 'ItemList',
-                    'name' => 'Produtos SIGESC',
-                    'itemListElement' => [
-                        [
-                            '@type' => 'ListItem',
-                            'position' => 1,
-                            'name' => 'SIGESC',
-                            'url' => rtrim(config('app.url') ?: config('sigesc.site_url'), '/').'/produtos',
-                        ],
-                        [
-                            '@type' => 'ListItem',
-                            'position' => 2,
-                            'name' => 'SIGESC Hospitalar',
-                            'url' => $clinic,
-                        ],
-                        [
-                            '@type' => 'ListItem',
-                            'position' => 3,
-                            'name' => 'SIGESC HUB',
-                            'url' => $hub,
-                        ],
-                    ],
+                    'name' => 'Ecossistema de Produtos SIGESC',
+                    'numberOfItems' => count($listElements),
+                    'itemListElement' => $listElements,
                 ],
             ],
         ]);
     }
 
-    public function forHospitalar(): array
+    public function forEcosystemProduct(string $slug, ?string $canonicalPath = null): array
     {
-        $agt = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
-        $hero = \App\Support\HospitalarMedia::heroSrc();
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
-        $url = $base.'/produtos/hospitalar';
-        $clinicUrl = (string) config('sigesc.clinic_url', 'https://clinic.sisgesc.net');
+        $def = config("sigesc_products.products.{$slug}");
+        abort_if(! is_array($def), 404);
 
-        $faqs = [
-            [
-                'question' => 'O que é o SIGESC Hospitalar?',
-                'answer' => 'É um sistema de gestão hospitalar (HIS) no navegador para clínicas e hospitais: recepção, agenda, triagem, consultas, laboratório, farmácia e faturação — em clinic.sisgesc.net.',
-            ],
-            [
-                'question' => 'Serve para clínicas pequenas?',
-                'answer' => 'Sim. O fluxo é o mesmo em unidades pequenas ou grandes: organizar pacientes, horários e cuidados sem papéis perdidos.',
-            ],
-            [
-                'question' => 'Há período de teste?',
-                'answer' => 'Sim. Pode criar conta e experimentar o SIGESC Hospitalar durante 3 dias grátis.',
-            ],
-            [
-                'question' => 'Onde aceder ao produto?',
-                'answer' => 'Em '.$clinicUrl.' — também a partir desta página em sisgesc.net/produtos/hospitalar.',
-            ],
-            [
-                'question' => 'Faz parte do ecossistema SIGESC?',
-                'answer' => "Sim. É um produto da marca SIGESC, ao lado da faturação eletrónica certificada AGT (n.º {$agt}) e do SIGESC HUB.",
-            ],
-        ];
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
+        $path = $canonicalPath ?: '/produtos/'.$slug;
+        $url = $base.$path;
+        $productUrl = (string) config($def['url_config_key'] ?? '', $def['default_url'] ?? $url);
+        $mediaClass = $def['media_class'] ?? null;
+        $hero = (is_string($mediaClass) && class_exists($mediaClass) && method_exists($mediaClass, 'heroSrc'))
+            ? $mediaClass::heroSrc()
+            : null;
+        $seoMeta = $def['seo'] ?? [];
+        $faqs = $def['faqs'] ?? [];
+
+        $imageUrl = $hero ? $base.$hero : config('sigesc.social_og_image', $base.'/img/comercial/dashboard.png');
+        $offerLd = $slug === 'comercial'
+            ? [
+                '@type' => 'AggregateOffer',
+                'url' => $base.'/prices',
+                'priceCurrency' => 'AOA',
+                'lowPrice' => '15000',
+                'highPrice' => '28500',
+                'offerCount' => 3,
+                'availability' => 'https://schema.org/InStock',
+                'areaServed' => [
+                    '@type' => 'Country',
+                    'name' => 'Angola',
+                ],
+            ]
+            : [
+                '@type' => 'Offer',
+                'url' => $url,
+                'price' => '0',
+                'priceCurrency' => 'AOA',
+                'description' => 'Demonstração e avaliação comercial em Angola',
+                'availability' => 'https://schema.org/InStock',
+                'areaServed' => [
+                    '@type' => 'Country',
+                    'name' => 'Angola',
+                ],
+            ];
 
         $payload = [
-            'title' => 'SIGESC Hospitalar | Software para Clínicas e Hospitais em Angola',
-            'description' => 'SIGESC Hospitalar: gestão para clínicas e hospitais — recepção, agenda, triagem, consultas, laboratório, farmácia e faturação. Teste 3 dias em clinic.sisgesc.net.',
-            'path' => '/produtos/hospitalar',
-            'keywords' => implode(', ', [
-                'SIGESC Hospitalar',
-                'software hospitalar Angola',
-                'software para clínicas Angola',
-                'sistema de gestão hospitalar',
-                'HIS hospitalar',
-                'agenda médica online Angola',
-                'prontuário eletrónico Angola',
-                'farmácia hospitalar software',
-                'faturação clínica Angola',
-                'clinic.sisgesc.net',
-                'gestão de pacientes Angola',
-                'triagem hospitalar software',
-            ]),
+            'title' => $seoMeta['title'] ?? (($def['name'] ?? 'SIGESC').' | Ecossistema SIGESC Angola'),
+            'description' => $seoMeta['description'] ?? ($def['description'] ?? ''),
+            'path' => $path,
+            'keywords' => $seoMeta['keywords'] ?? null,
             'faq' => $faqs,
             'extra_json_ld' => [
                 [
                     '@context' => 'https://schema.org',
                     '@type' => 'SoftwareApplication',
-                    'name' => 'SIGESC Hospitalar',
-                    'applicationCategory' => 'HealthApplication',
-                    'applicationSubCategory' => 'Hospital Information System',
+                    'name' => $def['name'],
+                    'applicationCategory' => $seoMeta['schema_category'] ?? 'BusinessApplication',
+                    'applicationSubCategory' => $seoMeta['schema_subcategory'] ?? 'Enterprise Software',
                     'operatingSystem' => 'Web',
-                    'description' => 'Software de gestão hospitalar e clínica: recepção, agenda, triagem, consultas, laboratório, farmácia e faturação.',
+                    'inLanguage' => 'pt-AO',
+                    'description' => $def['description'] ?? '',
                     'url' => $url,
-                    'sameAs' => [$clinicUrl],
-                    'image' => $hero ? $base.$hero : config('sigesc.logo_url'),
-                    'offers' => [
-                        '@type' => 'Offer',
-                        'url' => $clinicUrl.'/register',
-                        'priceCurrency' => 'AOA',
-                        'description' => 'Teste grátis 3 dias',
-                        'availability' => 'https://schema.org/InStock',
-                        'areaServed' => [
-                            '@type' => 'Country',
-                            'name' => 'Angola',
-                        ],
+                    'sameAs' => array_values(array_unique(array_filter([$productUrl]))),
+                    'image' => $imageUrl,
+                    'offers' => $offerLd,
+                    'featureList' => array_slice((array) ($def['highlights'] ?? []), 0, 8),
+                ],
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Product',
+                    'name' => $def['name'],
+                    'description' => $def['description'] ?? '',
+                    'image' => $imageUrl,
+                    'url' => $url,
+                    'sku' => 'SIGESC-'.strtoupper(str_replace('-', '_', $slug)),
+                    'brand' => [
+                        '@type' => 'Brand',
+                        'name' => 'SIGESC',
                     ],
-                    'featureList' => [
-                        'Recepção e gestão de pacientes',
-                        'Agenda e marcação de consultas',
-                        'Triagem e consulta clínica',
-                        'Laboratório e farmácia',
-                        'Faturação e relatórios',
+                    'offers' => $offerLd,
+                ],
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => [
+                        [
+                            '@type' => 'ListItem',
+                            'position' => 1,
+                            'name' => 'Início',
+                            'item' => $base,
+                        ],
+                        [
+                            '@type' => 'ListItem',
+                            'position' => 2,
+                            'name' => 'Produtos',
+                            'item' => $base.'/produtos',
+                        ],
+                        [
+                            '@type' => 'ListItem',
+                            'position' => 3,
+                            'name' => $def['name'],
+                            'item' => $url,
+                        ],
                     ],
                 ],
             ],
         ];
 
-        if ($hero) {
-            $payload['og_image'] = $base.$hero;
-        }
+        $payload['og_image'] = $imageUrl;
 
         return $this->forPage($payload);
     }
 
+    public function forHospitalar(): array
+    {
+        return $this->forEcosystemProduct('hospitalar');
+    }
+
     public function forHub(): array
     {
-        $agt = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
-        $hero = \App\Support\HubMedia::heroSrc();
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
-        $url = $base.'/produtos/hub';
-        $hubUrl = (string) config('sigesc.hub_url', 'https://hub.sisgesc.net');
-
-        $faqs = [
-            [
-                'question' => 'O que é o SIGESC HUB?',
-                'answer' => 'É a plataforma SaaS multiempresa e de contabilidade: consolida vendas, clientes, produtos, inventário e RH de várias empresas SIGESC e oferece plano de contas, diários, balancetes e reconciliação num único painel.',
-            ],
-            [
-                'question' => 'Para quem é o HUB?',
-                'answer' => 'Para quem tem várias empresas ou contas SIGESC e quer evitar entrar em cada uma individualmente — grupos, gabinetes e contabilidades.',
-            ],
-            [
-                'question' => 'O HUB inclui contabilidade?',
-                'answer' => 'Sim. Inclui sistema completo de contabilidade: plano de contas, diários, lançamentos, razão, balancete e reconciliação.',
-            ],
-            [
-                'question' => 'Onde aceder ao HUB?',
-                'answer' => 'Em '.$hubUrl.' — apresentação também em sisgesc.net/produtos/hub.',
-            ],
-            [
-                'question' => 'Como se liga ao SIGESC?',
-                'answer' => "O HUB sincroniza dados das empresas no SIGESC (faturação certificada AGT n.º {$agt}) via API, com vista consolidada e por empresa.",
-            ],
-        ];
-
-        $payload = [
-            'title' => 'SIGESC HUB | Multiempresa e Contabilidade num Único Painel',
-            'description' => 'SIGESC HUB: gira várias empresas SIGESC num só lugar — crescimento consolidado e por empresa, mais contabilidade completa (plano de contas, diários, balancetes e reconciliação). hub.sisgesc.net.',
-            'path' => '/produtos/hub',
-            'keywords' => implode(', ', [
-                'SIGESC HUB',
-                'software multiempresa Angola',
-                'contabilidade SIGESC',
-                'software de contabilidade Angola',
-                'plano de contas online',
-                'balancete online Angola',
-                'diários contabilísticos',
-                'reconciliação bancária software',
-                'gestão de várias empresas',
-                'hub.sisgesc.net',
-                'painel consolidado SIGESC',
-                'gabinete de contabilidade software',
-            ]),
-            'faq' => $faqs,
-            'extra_json_ld' => [
-                [
-                    '@context' => 'https://schema.org',
-                    '@type' => 'SoftwareApplication',
-                    'name' => 'SIGESC HUB',
-                    'applicationCategory' => 'BusinessApplication',
-                    'applicationSubCategory' => 'AccountingApplication',
-                    'operatingSystem' => 'Web',
-                    'description' => 'Plataforma multiempresa e contabilidade do ecossistema SIGESC: consolidação de empresas e contabilidade completa.',
-                    'url' => $url,
-                    'sameAs' => [$hubUrl],
-                    'image' => $hero ? $base.$hero : config('sigesc.logo_url'),
-                    'offers' => [
-                        '@type' => 'Offer',
-                        'url' => $hubUrl,
-                        'priceCurrency' => 'AOA',
-                        'description' => 'Teste grátis disponível',
-                        'availability' => 'https://schema.org/InStock',
-                        'areaServed' => [
-                            '@type' => 'Country',
-                            'name' => 'Angola',
-                        ],
-                    ],
-                    'featureList' => [
-                        'Painel multiempresa consolidado',
-                        'Vista individual por empresa',
-                        'Sincronização com SIGESC',
-                        'Plano de contas e diários',
-                        'Balancetes e reconciliação',
-                    ],
-                ],
-            ],
-        ];
-
-        if ($hero) {
-            $payload['og_image'] = $base.$hero;
-        }
-
-        return $this->forPage($payload);
+        return $this->forEcosystemProduct('hub');
     }
 
     public function forContact(): array
@@ -989,7 +974,7 @@ class SeoBuilder
      */
     public function forCareers(array $jobs = []): array
     {
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
         $url = route('careers.index', absolute: true);
         $count = count($jobs);
         $titles = collect($jobs)->pluck('title')->filter()->take(5)->implode(', ');
@@ -1080,7 +1065,7 @@ class SeoBuilder
 
     public function forCareerJob(\App\Models\Careers\JobListing $job): array
     {
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
         $url = route('careers.show', $job->slug, absolute: true);
         $indexUrl = route('careers.index', absolute: true);
         $description = $job->summary
@@ -1236,7 +1221,7 @@ class SeoBuilder
                     'provider' => [
                         '@type' => 'Organization',
                         'name' => 'SIGESC',
-                        'url' => rtrim(config('app.url') ?: config('sigesc.site_url'), '/'),
+                        'url' => rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/'),
                     ],
                     'areaServed' => [
                         '@type' => 'Country',
@@ -1489,7 +1474,7 @@ class SeoBuilder
             'isPartOf' => [
                 '@type' => 'WebSite',
                 'name' => 'SIGESC',
-                'url' => rtrim(config('app.url') ?: config('sigesc.site_url'), '/'),
+                'url' => rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/'),
             ],
             'mainEntity' => [
                 '@type' => 'ItemList',
@@ -1595,7 +1580,7 @@ class SeoBuilder
             return $url;
         }
 
-        return rtrim(config('app.url') ?: config('sigesc.site_url'), '/').'/'.ltrim($url, '/');
+        return rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/').'/'.ltrim($url, '/');
     }
 
     /**

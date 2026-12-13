@@ -21,38 +21,55 @@ class NewsletterController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create($email,$name,$surname)
+    public function create($email, $name, $surname)
     {
         $data = [
-            'name'=>$name,
-            'surname'=>$surname,
-            'email'=>$email
+            'name' => $name,
+            'surname' => $surname,
+            'email' => strtolower(trim((string) $email)),
         ];
-        if(!newsletter::where('email',$email)->first()){
-            newsletter::create($data);
-            Mail::to($email)->send(new welcomeNewsletter($data));
+        if (! newsletter::where('email', $data['email'])->first()) {
+            $created = newsletter::create($data);
+            try {
+                Mail::to($data['email'])->send(new welcomeNewsletter(array_merge($data, ['id' => $created->id])));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Welcome newsletter mail failed', ['error' => $e->getMessage()]);
+            }
         }
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    function register(Request $request) {
-        $request->validate([
-            'email'=>'required|string|lowercase|email|max:255|unique:'.newsletter::class,
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|string|lowercase|email|max:255|unique:'.newsletter::class,
         ]);
-        if(!newsletter::where('email',$request->email)->first()){
-            $name = str_replace('@gmail.com','',$request->email);
-            $data = [
-                'name'=>$name,
-                'surname'=>$name,
-                'email'=>$request->email
-            ];
-            $create = newsletter::create($data);
-            Mail::to($request->email)->send(new welcomeNewsletter(array_merge($data,['id'=>$create->id])));
-            return redirect()->back()->with('status',__('Operation completed successfully'));
+
+        $localPart = explode('@', $validated['email'])[0] ?: 'Subscritor';
+        $data = [
+            'name' => $localPart,
+            'surname' => '-',
+            'email' => $validated['email'],
+        ];
+
+        $created = newsletter::create($data);
+
+        try {
+            Mail::to($validated['email'])->send(new welcomeNewsletter(array_merge($data, ['id' => $created->id])));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Welcome newsletter mail failed', ['error' => $e->getMessage()]);
         }
 
+        if ($request->wantsJson() && ! $request->header('X-Inertia')) {
+            return response()->json([
+                'status' => 'ok',
+                'message' => 'Subscrição confirmada com sucesso.',
+            ]);
+        }
+
+        return redirect()->back()->with('status', __('Operation completed successfully'));
     }
 
     /**
@@ -76,7 +93,7 @@ class NewsletterController extends Controller
      */
     public function update(Request $request, newsletter $newsletter)
     {
-
+        //
     }
 
     /**
@@ -84,7 +101,8 @@ class NewsletterController extends Controller
      */
     public function destroy(newsletter $newsletter)
     {
-        $newsletter->destroy($newsletter->id);
-        redirect()->intended(RouteServiceProvider::HOME);
+        $newsletter->delete();
+
+        return redirect()->to(RouteServiceProvider::HOME);
     }
 }

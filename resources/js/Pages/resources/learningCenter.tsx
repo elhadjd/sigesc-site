@@ -1,43 +1,109 @@
-import FooterComponent from "@/Components/home/Footer";
-import { HeaderComponent } from "@/Components/home/Header";
-import { UserLoggedProvider } from "@/contexts/loggedUser";
-import { FormStateProvider } from "@/contexts/stateForm";
-import { User } from "@/types";
+import React from 'react';
+import { Link } from '@inertiajs/react';
+import FooterComponent from '@/Components/home/Footer';
+import { HeaderComponent } from '@/Components/home/Header';
+import SeoHead, { SeoPayload } from '@/Components/seo/SeoHead';
+import { UserLoggedProvider } from '@/contexts/loggedUser';
+import { FormStateProvider } from '@/contexts/stateForm';
+import { User } from '@/types';
 
-const ResourceItem = ({ title, description, link, type }: { title: string, description: string, link: string, type: string }) => (
-    <div className="p-4 border rounded-lg shadow hover:shadow-lg transition-all duration-300">
-        <h3 className="text-lg font-semibold">{title}</h3>
-        <p className="text-gray-600">{description}</p>
-        {type === 'video' ? (
-            <a href={link} target="_blank" className="text-blue-500 hover:underline">Assistir vídeo</a>
-        ) : (
-            <a href={link} className="text-blue-500 hover:underline">Ler mais</a>
-        )}
-    </div>
-);
+const LEARNING_GUIDES = [
+    {
+        title: 'Como configurar e operar o Ponto de Venda (PDV) no SIGESC',
+        description:
+            'Guia prático para vendas rápidas de balcão, modo offline e modo Restauração.',
+        link: '/modules/ponto-de-venda',
+        external: false,
+        cta: 'Ler guia do PDV →',
+    },
+    {
+        title: 'Faturação Eletrónica Certificada pela AGT (FE/323/AGT/2026)',
+        description:
+            'Como registar séries fiscais eletrónicas, validar NIFs e exportar o ficheiro SAF-T (AO).',
+        link: '/modules/faturacao-eletronica-agt',
+        external: false,
+        cta: 'Explorar guia fiscal →',
+    },
+    {
+        title: 'Calculadoras Fiscais Angola (IVA 14%, IRT OGE 2026 e Retenção)',
+        description:
+            'Simule impostos angolanos gratuitamente com base na legislação em vigor.',
+        link: '/calculadoras',
+        external: false,
+        cta: 'Abrir calculadoras →',
+    },
+    {
+        title: 'Vídeo de Introdução ao Ecossistema SIGESC',
+        description:
+            'Apresentação em vídeo para novos utilizadores e equipas comerciais em Angola.',
+        link: 'https://www.youtube.com/watch?v=pwB3Reib6u0',
+        external: true,
+        cta: 'Assistir vídeo →',
+    },
+];
 
-export default function LearningCenter(props: { auth: { user: User }, local: string }) {
-    // Exemplo de lista de recursos, que poderia vir de uma API ou ser definida estaticamente
-    const resources = [
-        { title: "Como configurar seu PDV no SIGESC", description: "Um guia rápido para começar a usar o ponto de venda.", link: "/guias/configurar-pdv", type: "article" },
-        { title: "Introdução ao SIGESC", description: "Assista ao nosso vídeo de introdução para novos usuários.", link: "https://www.youtube.com/watch?v=pwB3Reib6u0", type: "video" },
-        // Mais recursos...
-    ];
-
+export default function LearningCenter(props: {
+    auth: { user: User };
+    local?: string;
+    seo?: SeoPayload;
+}) {
     return (
         <UserLoggedProvider>
             <FormStateProvider>
+                <SeoHead
+                    seo={props.seo}
+                    fallbackTitle="Centro de Aprendizagem | SIGESC Angola"
+                    fallbackDescription="Guias práticos e materiais formativos para operar o SIGESC Comercial, PDV e Faturação Eletrónica AGT em Angola."
+                />
                 <HeaderComponent auth={props.auth} />
-                <div className="container mx-auto p-6">
-                    <h1 className="text-3xl font-bold text-center mb-8">Centro de Aprendizagem SIGESC</h1>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {resources.map((resource, index) => (
-                            <ResourceItem key={index} {...resource} />
-                        ))}
+                <main className="bg-[#f4f7fa] py-14 sm:py-20">
+                    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                        <h1 className="font-serif text-3xl font-semibold text-[#072030] sm:text-4xl">
+                            Centro de Aprendizagem SIGESC
+                        </h1>
+                        <p className="mt-2 max-w-2xl text-base text-slate-600">
+                            Materiais e guias rápidos para tirar o máximo partido do seu software de gestão em Angola.
+                        </p>
+                        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+                            {LEARNING_GUIDES.map((item) => (
+                                <article
+                                    key={item.title}
+                                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-slate-300 hover:shadow-md"
+                                >
+                                    <div>
+                                        <h2 className="font-serif text-xl font-semibold text-slate-900">
+                                            {item.title}
+                                        </h2>
+                                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                                            {item.description}
+                                        </p>
+                                    </div>
+                                    <div className="mt-5">
+                                        {item.external ? (
+                                            <a
+                                                href={item.link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-sm font-semibold text-[#00a5cf] hover:underline"
+                                            >
+                                                {item.cta}
+                                            </a>
+                                        ) : (
+                                            <Link
+                                                href={item.link}
+                                                className="text-sm font-semibold text-[#00a5cf] hover:underline"
+                                            >
+                                                {item.cta}
+                                            </Link>
+                                        )}
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                </main>
                 <FooterComponent />
             </FormStateProvider>
         </UserLoggedProvider>
     );
-};
+}

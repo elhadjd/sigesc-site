@@ -19,7 +19,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::controller(ChatController::class)->group(function () {
+Route::controller(ChatController::class)->middleware('throttle:25,1')->group(function () {
     Route::get('new-chat/{sessionUser?}', 'index');
     Route::post('/chat-conversation/{session}', 'create');
     Route::post('chat-end', 'EndChat');

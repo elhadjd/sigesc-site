@@ -14,6 +14,8 @@ class clientDepoimentsController extends Controller
 
     public function index(Request $request, $page)
     {
+        abort_unless($page === 'depoiments', 404);
+
         $seo = $this->seo->forClients($page);
         $prerender = [
             'kicker' => 'Clientes',

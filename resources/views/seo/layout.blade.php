@@ -8,14 +8,23 @@
     @if (!empty($seo['keywords']))
     <meta name="keywords" content="{{ $seo['keywords'] }}">
     @endif
+    @if (config('sigesc.analytics.google_site_verification'))
+    <meta name="google-site-verification" content="{{ config('sigesc.analytics.google_site_verification') }}">
+    @endif
     <meta name="robots" content="{{ $seo['robots'] ?? 'index,follow' }}">
     <link rel="canonical" href="{{ $seo['canonical'] }}">
+    <link rel="alternate" hreflang="pt-AO" href="{{ $seo['canonical'] }}">
+    <link rel="alternate" hreflang="pt" href="{{ $seo['canonical'] }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $seo['canonical'] }}">
     <meta property="og:site_name" content="{{ $seo['site_name'] ?? 'SIGESC' }}">
     <meta property="og:type" content="{{ $seo['og_type'] ?? 'website' }}">
     <meta property="og:title" content="{{ $seo['title'] }}">
     <meta property="og:description" content="{{ $seo['description'] }}">
     <meta property="og:url" content="{{ $seo['canonical'] }}">
     <meta property="og:image" content="{{ $seo['og_image'] }}">
+    <meta property="og:image:width" content="1440">
+    <meta property="og:image:height" content="900">
+    <meta property="og:image:alt" content="{{ $seo['title'] }}">
     <meta property="og:locale" content="{{ $seo['locale'] ?? 'pt_AO' }}">
     <meta name="twitter:card" content="{{ $seo['twitter_card'] ?? 'summary_large_image' }}">
     <meta name="twitter:title" content="{{ $seo['title'] }}">
@@ -24,7 +33,7 @@
     <meta name="geo.region" content="AO">
     <meta name="language" content="pt-AO">
     @php
-        $baseGeo = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $baseGeo = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
         $agtMeta = $seo['agt_certification_number'] ?? config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
     @endphp
     <meta name="agt:certification" content="{{ $agtMeta }}">
@@ -66,7 +75,7 @@
 </head>
 <body>
     @php
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
         $agtCert = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
         $agtLabel = config('sigesc.agt_certification.label', 'Software certificado AGT');
     @endphp
@@ -78,10 +87,11 @@
             </div>
             <div class="brand">
                 <a href="{{ $base }}/">SIGESC</a>
-                <a href="{{ $base }}/auth">Entrar</a>
+                <a href="{{ config('sigesc.admin_login_url', 'https://admin.sisgesc.net/auth/login') }}">Entrar</a>
             </div>
             <nav aria-label="Principal">
                 <a href="{{ $base }}/">Início</a>
+                <a href="{{ $base }}/produtos">Produtos</a>
                 <a href="{{ $base }}/solutions">Soluções</a>
                 <a href="{{ $base }}/prices">Preços</a>
                 <a href="{{ $base }}/parceria">Parceria</a>
@@ -93,7 +103,7 @@
                 <a href="{{ $base }}/gerador-de-codigo-barras">QR e código de barras</a>
                 <a href="{{ $base }}/modelos-de-fatura">Modelos de fatura</a>
                 <a href="{{ $base }}/pergunte-ao-especialista">Especialista</a>
-                <a href="{{ $base }}/shop">Loja</a>
+                <a href="{{ $base }}/shop">Equipamentos POS</a>
                 <a href="{{ $base }}/downloads">Downloads</a>
                 <a href="{{ $base }}/contact">Contacto</a>
             </nav>

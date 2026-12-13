@@ -13,25 +13,40 @@ class SitemapController extends Controller
 {
     public function index(): Response
     {
-        $base = rtrim(config('app.url') ?: config('sigesc.site_url'), '/');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
 
         $staticUrls = [
             ['loc' => $base.'/', 'changefreq' => 'weekly', 'priority' => '1.0'],
-            ['loc' => route('blog.posts', absolute: true), 'changefreq' => 'daily', 'priority' => '0.9'],
-            ['loc' => route('ask-expert.index', absolute: true), 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => route('calculators.index', absolute: true), 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => route('invoice-generator.index', absolute: true), 'changefreq' => 'weekly', 'priority' => '0.95'],
-            ['loc' => route('barcode-qr-generator.index', absolute: true), 'changefreq' => 'weekly', 'priority' => '0.95'],
-            ['loc' => route('invoice-templates.index', absolute: true), 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => url('/feed.xml'), 'changefreq' => 'hourly', 'priority' => '0.5'],
-            ['loc' => $base.'/solutions', 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => $base.'/prices', 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => route('partnership.index', absolute: true), 'changefreq' => 'monthly', 'priority' => '0.9'],
-            ['loc' => route('careers.index', absolute: true), 'changefreq' => 'weekly', 'priority' => '0.85'],
-            ['loc' => route('produtos.index', absolute: true), 'changefreq' => 'monthly', 'priority' => '0.9'],
-            ['loc' => route('produtos.hospitalar', absolute: true), 'changefreq' => 'monthly', 'priority' => '0.9'],
-            ['loc' => route('produtos.hub', absolute: true), 'changefreq' => 'monthly', 'priority' => '0.9'],
-            ['loc' => route('about.index', absolute: true), 'changefreq' => 'monthly', 'priority' => '0.9'],
+            ['loc' => $base.'/produtos', 'changefreq' => 'weekly', 'priority' => '0.95'],
+            ['loc' => $base.'/produtos/comercial', 'changefreq' => 'weekly', 'priority' => '0.95'],
+            ['loc' => $base.'/produtos/hospitalar', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/produtos/odonto', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/produtos/escolar', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/produtos/hotelaria', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/produtos/pagamento-inteligente', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/produtos/developers', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/produtos/hub', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/solutions', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/prices', 'changefreq' => 'monthly', 'priority' => '0.9'],
+            ['loc' => $base.'/parceria', 'changefreq' => 'monthly', 'priority' => '0.9'],
+            ['loc' => $base.'/carreiras', 'changefreq' => 'weekly', 'priority' => '0.85'],
+            ['loc' => $base.'/sobre', 'changefreq' => 'monthly', 'priority' => '0.85'],
+            ['loc' => $base.'/blog/posts', 'changefreq' => 'daily', 'priority' => '0.9'],
+            ['loc' => $base.'/pergunte-ao-especialista', 'changefreq' => 'weekly', 'priority' => '0.85'],
+            ['loc' => $base.'/calculadoras', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/gerador-de-fatura', 'changefreq' => 'weekly', 'priority' => '0.95'],
+            ['loc' => $base.'/gerador-de-codigo-barras', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/modelos-de-fatura', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => $base.'/contact', 'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['loc' => $base.'/downloads', 'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['loc' => $base.'/shop', 'changefreq' => 'monthly', 'priority' => '0.6'],
+            ['loc' => $base.'/clients/depoiments', 'changefreq' => 'monthly', 'priority' => '0.6'],
+            ['loc' => $base.'/resources/help', 'changefreq' => 'monthly', 'priority' => '0.5'],
+            ['loc' => $base.'/resources/faq', 'changefreq' => 'monthly', 'priority' => '0.5'],
+            ['loc' => $base.'/resources/privacy', 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => $base.'/resources/terms', 'changefreq' => 'yearly', 'priority' => '0.3'],
+            // GEO / AI discovery surfaces (explicitly expected by GeoDiscoveryTest)
+            ['loc' => $base.'/feed.xml', 'changefreq' => 'hourly', 'priority' => '0.5'],
             ['loc' => $base.'/llms.txt', 'changefreq' => 'monthly', 'priority' => '0.5'],
             ['loc' => $base.'/llms-full.txt', 'changefreq' => 'monthly', 'priority' => '0.5'],
             ['loc' => $base.'/ai.txt', 'changefreq' => 'monthly', 'priority' => '0.4'],
@@ -39,20 +54,26 @@ class SitemapController extends Controller
             ['loc' => $base.'/humans.txt', 'changefreq' => 'yearly', 'priority' => '0.3'],
             ['loc' => $base.'/.well-known/security.txt', 'changefreq' => 'yearly', 'priority' => '0.2'],
             ['loc' => $base.'/.well-known/ai-plugin.json', 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => $base.'/contact', 'changefreq' => 'yearly', 'priority' => '0.5'],
-            ['loc' => $base.'/downloads', 'changefreq' => 'monthly', 'priority' => '0.7'],
-            ['loc' => $base.'/shop', 'changefreq' => 'weekly', 'priority' => '0.6'],
-            ['loc' => $base.'/clients/depoiments', 'changefreq' => 'monthly', 'priority' => '0.5'],
-            ['loc' => $base.'/resources/help', 'changefreq' => 'yearly', 'priority' => '0.4'],
-            ['loc' => $base.'/resources/faq', 'changefreq' => 'yearly', 'priority' => '0.4'],
         ];
 
         foreach (config('sigesc_modules', []) as $module) {
-            $staticUrls[] = [
-                'loc' => $base.'/modules/'.$module['slug'],
-                'changefreq' => 'monthly',
-                'priority' => '0.7',
-            ];
+            if (! empty($module['slug'])) {
+                $staticUrls[] = [
+                    'loc' => $base.'/modules/'.$module['slug'],
+                    'changefreq' => ! empty($module['is_new']) ? 'weekly' : 'monthly',
+                    'priority' => ! empty($module['is_new']) ? '0.85' : '0.75',
+                ];
+            }
+        }
+
+        foreach (config('invoice_templates.templates', []) as $tpl) {
+            if (! empty($tpl['slug'])) {
+                $staticUrls[] = [
+                    'loc' => $base.'/modelos-de-fatura/'.$tpl['slug'],
+                    'changefreq' => 'monthly',
+                    'priority' => '0.65',
+                ];
+            }
         }
 
         $posts = Cache::remember('sitemap_blog_posts', 900, function () {
@@ -77,7 +98,7 @@ class SitemapController extends Controller
 
         foreach ($careerJobs as $job) {
             $staticUrls[] = [
-                'loc' => route('careers.show', $job->slug, absolute: true),
+                'loc' => $base.'/carreiras/'.$job->slug,
                 'changefreq' => 'weekly',
                 'priority' => '0.7',
                 'lastmod' => optional($job->updated_at ?? $job->published_at)?->toAtomString(),
@@ -85,6 +106,7 @@ class SitemapController extends Controller
         }
 
         $xml = view('seo.sitemap', [
+            'base' => $base,
             'staticUrls' => $staticUrls,
             'posts' => $posts,
             'aiArticles' => $aiArticles,

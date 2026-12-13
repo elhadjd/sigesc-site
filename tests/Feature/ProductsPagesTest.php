@@ -20,7 +20,7 @@ class ProductsPagesTest extends TestCase
         $shots = \App\Support\HospitalarMedia::all();
 
         $this->assertNotEmpty($shots);
-        $this->assertSame('/img/produtos/hospitalar/hero.jpg', \App\Support\HospitalarMedia::heroSrc());
+        $this->assertSame('/img/produtos/hospitalar/dashboard.png', \App\Support\HospitalarMedia::heroSrc());
         $this->assertContains('recepcao', collect($shots)->pluck('key')->all());
         $this->assertContains('faturacao', collect($shots)->pluck('key')->all());
     }
@@ -30,7 +30,7 @@ class ProductsPagesTest extends TestCase
         $shots = \App\Support\HubMedia::all();
 
         $this->assertNotEmpty($shots);
-        $this->assertSame('/img/produtos/hub/hero.jpg', \App\Support\HubMedia::heroSrc());
+        $this->assertSame('/img/produtos/hub/dashboard.png', \App\Support\HubMedia::heroSrc());
         $this->assertContains('dashboard', collect($shots)->pluck('key')->all());
         $this->assertContains('contabilidade', collect($shots)->pluck('key')->all());
     }
@@ -41,21 +41,15 @@ class ProductsPagesTest extends TestCase
         $this->assertStringContainsString('Produtos', $products['title']);
         $this->assertStringContainsString('/produtos', $products['canonical']);
 
-        $hospitalar = app(\App\Services\Seo\SeoBuilder::class)->forHospitalar();
-        $this->assertStringContainsString('Hospitalar', $hospitalar['title']);
-        $this->assertStringContainsString('/produtos/hospitalar', $hospitalar['canonical']);
-        $this->assertStringContainsString('clinic.sisgesc.net', $hospitalar['description']);
-        $types = collect($hospitalar['json_ld'] ?? [])->pluck('@type')->all();
-        $this->assertContains('FAQPage', $types);
-        $this->assertContains('SoftwareApplication', $types);
-
-        $hub = app(\App\Services\Seo\SeoBuilder::class)->forHub();
-        $this->assertStringContainsString('HUB', $hub['title']);
-        $this->assertStringContainsString('/produtos/hub', $hub['canonical']);
-        $this->assertStringContainsString('hub.sisgesc.net', $hub['description']);
-        $hubTypes = collect($hub['json_ld'] ?? [])->pluck('@type')->all();
-        $this->assertContains('FAQPage', $hubTypes);
-        $this->assertContains('SoftwareApplication', $hubTypes);
+        foreach (array_keys(config('sigesc_products.products', [])) as $slug) {
+            $seo = app(\App\Services\Seo\SeoBuilder::class)->forEcosystemProduct($slug);
+            $this->assertStringContainsString('/produtos/'.$slug, $seo['canonical']);
+            $types = collect($seo['json_ld'] ?? [])->pluck('@type')->all();
+            $this->assertContains('FAQPage', $types, "Missing FAQPage on {$slug}");
+            $this->assertContains('SoftwareApplication', $types, "Missing SoftwareApplication on {$slug}");
+            $this->assertContains('Product', $types, "Missing Product schema on {$slug}");
+            $this->assertContains('BreadcrumbList', $types, "Missing BreadcrumbList on {$slug}");
+        }
     }
 
     public function test_product_config_urls(): void
@@ -75,7 +69,7 @@ class ProductsPagesTest extends TestCase
 
         $this->assertStringContainsString('Hospitalar', $html);
         $this->assertStringContainsString('clinic.sisgesc.net', $html);
-        $this->assertStringContainsString('/img/produtos/hospitalar/hero.jpg', $html);
+        $this->assertStringContainsString('/img/produtos/hospitalar/dashboard.png', $html);
         $this->assertStringContainsString('SoftwareApplication', $html);
         $this->assertStringContainsString('Conteúdo indexável gerado no servidor', $html);
         $this->assertStringNotContainsString('data-page=', $html);
@@ -93,7 +87,7 @@ class ProductsPagesTest extends TestCase
         $this->assertStringContainsString('HUB', $html);
         $this->assertStringContainsString('hub.sisgesc.net', $html);
         $this->assertStringContainsString('contabilidade', mb_strtolower($html));
-        $this->assertStringContainsString('/img/produtos/hub/hero.jpg', $html);
+        $this->assertStringContainsString('/img/produtos/hub/dashboard.png', $html);
         $this->assertStringContainsString('SoftwareApplication', $html);
         $this->assertStringNotContainsString('data-page=', $html);
     }
@@ -107,18 +101,13 @@ class ProductsPagesTest extends TestCase
             ->has('products')
         );
 
-        $this->get('/produtos/hospitalar')->assertOk()->assertInertia(fn ($page) => $page
-            ->component('produtos/hospitalar')
-            ->has('product')
-            ->where('product.slug', 'hospitalar')
-            ->has('product.screenshots')
-        );
-
-        $this->get('/produtos/hub')->assertOk()->assertInertia(fn ($page) => $page
-            ->component('produtos/hub')
-            ->has('product')
-            ->where('product.slug', 'hub')
-            ->has('product.screenshots')
-        );
+        foreach (array_keys(config('sigesc_products.products', [])) as $slug) {
+            $this->get('/produtos/'.$slug)->assertOk()->assertInertia(fn ($page) => $page
+                ->component('produtos/'.$slug)
+                ->has('product')
+                ->where('product.slug', $slug)
+                ->has('product.screenshots')
+            );
+        }
     }
 }

@@ -69,11 +69,13 @@ class DownloadController extends Controller
             }
 
             $filePath = "sigesc-apps/{$appType}/sigesc-3.0.0.exe";
-            if (!Storage::disk('public')->exists($filePath)) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Arquivo não encontrado.',
-                ], 404);
+            if (! Storage::disk('public')->exists($filePath)) {
+                if ($appType === 'online') {
+                    return redirect()->away((string) config('sigesc.getting_started_url', 'https://admin.sisgesc.net/getting-started'));
+                }
+
+                return redirect('/contact?intent=desktop&product=comercial')
+                    ->with('success', 'Solicite o instalador Desktop / Offline assistido para a sua empresa e receba apoio direto da equipa técnica SIGESC.');
             }
 
             SetupDownload::create([

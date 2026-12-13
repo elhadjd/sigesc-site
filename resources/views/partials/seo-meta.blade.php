@@ -1,13 +1,18 @@
 @php
     $seo = $page['props']['seo'] ?? null;
+    $siteBase = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
 @endphp
 
 @if (is_array($seo))
     @php
         $seoTitle = $seo['title'] ?? 'SIGESC';
         $seoDescription = $seo['description'] ?? '';
-        $seoCanonical = $seo['canonical'] ?? url()->current();
-        $seoImage = $seo['og_image'] ?? config('sigesc.logo_url');
+        $seoCanonical = $seo['canonical'] ?? ($siteBase.'/'.ltrim(request()->path(), '/'));
+        $seoCanonical = rtrim($seoCanonical, '/') ?: $siteBase;
+        $rawImage = $seo['og_image'] ?? config('sigesc.social_og_image', $siteBase.'/img/comercial/dashboard.png');
+        $seoImage = \Illuminate\Support\Str::startsWith((string) $rawImage, ['http://', 'https://'])
+            ? $rawImage
+            : $siteBase.'/'.ltrim((string) $rawImage, '/');
     @endphp
     <title>{{ $seoTitle }}</title>
     <meta name="description" content="{{ $seoDescription }}">
@@ -16,6 +21,9 @@
     @endif
     <meta name="robots" content="{{ $seo['robots'] ?? 'index,follow' }}">
     <link rel="canonical" href="{{ $seoCanonical }}">
+    <link rel="alternate" hreflang="pt-AO" href="{{ $seoCanonical }}">
+    <link rel="alternate" hreflang="pt" href="{{ $seoCanonical }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $seoCanonical }}">
 
     <meta property="og:site_name" content="{{ $seo['site_name'] ?? 'SIGESC' }}">
     <meta property="og:type" content="{{ $seo['og_type'] ?? 'website' }}">
@@ -23,6 +31,9 @@
     <meta property="og:description" content="{{ $seoDescription }}">
     <meta property="og:url" content="{{ $seoCanonical }}">
     <meta property="og:image" content="{{ $seoImage }}">
+    <meta property="og:image:width" content="1440">
+    <meta property="og:image:height" content="900">
+    <meta property="og:image:alt" content="{{ $seoTitle }}">
     <meta property="og:locale" content="{{ $seo['locale'] ?? 'pt_AO' }}">
 
     @if (($seo['og_type'] ?? null) === 'article' && !empty($seo['article']))
@@ -58,37 +69,26 @@
         <script type="application/ld+json">{!! json_encode($block, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) !!}</script>
     @endforeach
 @else
+    @php
+        $fallbackCert = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
+        $fallbackImg = config('sigesc.social_og_image', $siteBase.'/img/comercial/dashboard.png');
+    @endphp
     <meta name="keywords"
-        content="openerp, código aberto, odoo, negócios, aplicativos, saas, nuvem, insider, erp, software empresarial, software de gestão, PDV avançado, controle financeiro, gestão de estoque, gestão de compras, pequenas e médias empresas, eficiência empresarial" />
+        content="SIGESC, software certificado AGT {{ $fallbackCert }}, faturação eletrónica Angola, software de gestão comercial Angola, ERP Angola, PDV, controlo de stock, SAF-T AO" />
+    <meta name="robots" content="index,follow" />
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SIGESC">
-    <link rel="canonical" href="{{ config('sigesc.site_url') }}" />
-    <meta property="og:url" content="{{ config('sigesc.site_url') }}">
-    <meta property="og:title" content="Software de gestão comercial" />
-    <meta property="og:image" content="{{ config('sigesc.favicon_url') }}" />
+    <meta property="og:locale" content="pt_AO">
+    <link rel="canonical" href="{{ $siteBase }}" />
+    <link rel="alternate" hreflang="pt-AO" href="{{ $siteBase }}" />
+    <link rel="alternate" hreflang="pt" href="{{ $siteBase }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ $siteBase }}" />
+    <meta property="og:url" content="{{ $siteBase }}">
+    <meta property="og:title" content="SIGESC — Software de Faturação Certificado AGT {{ $fallbackCert }} em Angola" />
+    <meta property="og:image" content="{{ $fallbackImg }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="{{ $fallbackImg }}" />
     <meta name="description"
-        content="O SIGESC é o software de gestão comercial completo para pequenas e médias empresas. Gerencie PDV, estoque, finanças e compras em uma única plataforma. Simplifique seus processos e impulsione seu negócio com eficiência e inovação.">
-    <script type="application/ld+json">
-    {!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'SoftwareApplication',
-        'name' => 'SIGESC - Software de Gestão Integrado',
-        'description' => 'O SIGESC é um software de gestão completo para pequenas e médias empresas, oferecendo PDV, controle financeiro, estoque e compras em uma única plataforma.',
-        'url' => config('sigesc.site_url'),
-        'logo' => config('sigesc.favicon_url'),
-        'image' => config('sigesc.logo_url'),
-        'applicationCategory' => 'BusinessApplication',
-        'offers' => [
-            '@type' => 'Offer',
-            'price' => '0',
-            'priceCurrency' => 'AOA',
-        ],
-        'publisher' => [
-            '@type' => 'Organization',
-            'name' => 'SIGESC',
-            'url' => config('sigesc.site_url'),
-        ],
-    ], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) !!}
-    </script>
-    <title>SIGESC - Software de Gestão Integrado para Empresas</title>
+        content="O SIGESC é o software de gestão comercial e faturação eletrónica certificado pela AGT ({{ $fallbackCert }}) para empresas em Angola. PDV, stock, finanças, RH (IRT/INSS) e ecossistema integrado.">
+    <title>SIGESC — Software de Faturação Certificado AGT {{ $fallbackCert }} em Angola</title>
 @endif

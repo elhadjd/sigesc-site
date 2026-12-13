@@ -40,35 +40,8 @@ class pricesController extends Controller
             ],
         ];
 
-        $plans = null;
-        try {
-            $location = app()->getLocale();
-            $response = Http::timeout(12)
-                ->acceptJson()
-                ->get("https://bo.sisgesc.net/api/{$location}/55/plans/");
-
-            if ($response->successful()) {
-                $plans = $response->json() ?? json_decode($response->body());
-            }
-        } catch (\Throwable $e) {
-            Log::warning('Failed to load SIGESC plans', ['error' => $e->getMessage()]);
-        }
-
-        // Crawlers always get indexable HTML even if the plans API is down.
-        if (CrawlerDetector::isSearchCrawler($request)) {
-            return $this->renderPublicPage($request, 'prices/index', [
-                'plans' => $plans,
-                'seo' => $seo,
-                'prerender' => $prerender,
-            ]);
-        }
-
-        if ($plans === null) {
-            return back()->withErrors(['error' => 'Não foi possível carregar os planos neste momento.']);
-        }
-
         return $this->renderPublicPage($request, 'prices/index', [
-            'plans' => $plans,
+            'plans' => null,
             'seo' => $seo,
             'prerender' => $prerender,
         ]);
@@ -76,24 +49,9 @@ class pricesController extends Controller
 
     public function newCompanyPage(Request $request, $plan)
     {
-        $seo = $this->seo->forPage([
-            'title' => 'Criar empresa | SIGESC',
-            'description' => 'Inicie o registo da sua empresa no SIGESC e escolha o plano adequado.',
-            'path' => '/CreateCompany/'.$plan,
-            'keywords' => 'criar empresa SIGESC, registo',
-        ]);
+        $base = (string) config('sigesc.getting_started_url', 'https://admin.sisgesc.net/getting-started');
+        $query = array_merge($request->query(), ['plan' => (string) $plan]);
 
-        return $this->renderPublicPage($request, 'prices/Company', [
-            'plan' => $plan,
-            'seo' => $seo,
-            'prerender' => [
-                'headline' => 'Criar empresa no SIGESC',
-                'lead' => 'Complete o registo para começar a usar o software de gestão comercial.',
-                'links' => [
-                    ['href' => url('/prices'), 'label' => 'Voltar aos preços'],
-                    ['href' => url('/contact'), 'label' => 'Precisa de ajuda?'],
-                ],
-            ],
-        ]);
+        return redirect()->away($base.'?'.http_build_query($query));
     }
 }

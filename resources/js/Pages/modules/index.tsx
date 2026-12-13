@@ -1,372 +1,298 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Helmet } from 'react-helmet';
-import { router, usePage } from '@inertiajs/react';
+import React, { useMemo, useState } from 'react';
+import { Link, usePage } from '@inertiajs/react';
 import {
-    FiSearch, FiArrowRight, FiCheck, FiPlay, FiStar
+    FiArrowRight,
+    FiArrowUpRight,
+    FiCheck,
+    FiSearch,
 } from 'react-icons/fi';
 import FooterComponent from '@/Components/home/Footer';
-import { StateChatToggleProvider } from '@/contexts/stateChatToggleContext';
-import { UserLoggedProvider } from '@/contexts/loggedUser';
 import { HeaderComponent } from '@/Components/home/Header';
-import { features } from '@/services/public/veriables';
-import { SIGESC_SITE_URL } from '@/services/public/domains';
+import { UserLoggedProvider } from '@/contexts/loggedUser';
+import { FormStateProvider } from '@/contexts/stateForm';
+import SeoHead, { SeoPayload } from '@/Components/seo/SeoHead';
+import {
+    ecosystemProducts,
+    features,
+    SigescFeatureItem,
+} from '@/services/public/veriables';
+import {
+    SIGESC_AGT_CERT_NUMBER,
+    SIGESC_GETTING_STARTED_URL,
+} from '@/services/public/domains';
 
-// Hook de Intersection Observer para lazy loading
-const useInView = (options = {}) => {
-    const [isVisible, setIsVisible] = useState(false);
-    const ref = useRef<HTMLDivElement>(null);
+const CATEGORY_TABS = [
+    { id: 'all', label: 'Todos os Módulos (19)' },
+    { id: 'new', label: 'Novos Módulos (5)' },
+    { id: 'Fiscal & Faturação', label: 'Fiscal & Faturação' },
+    { id: 'Vendas & POS', label: 'Vendas & POS' },
+    { id: 'IA & Omnicanal', label: 'IA & Omnicanal' },
+    { id: 'Stock & Operações', label: 'Stock & Operações' },
+    { id: 'E-Commerce & Expansão', label: 'E-Commerce & Expansão' },
+    { id: 'Finanças & Capital Humano', label: 'Finanças & RH' },
+];
 
-    useEffect(() => {
-        const observer = new IntersectionObserver(([entry]) => {
-            setIsVisible(entry.isIntersecting);
-        }, options);
-
-        if (ref.current) observer.observe(ref.current);
-
-        return () => {
-            if (ref.current) observer.unobserve(ref.current);
-        };
-    }, [options]);
-
-    return [ref, isVisible];
-};
-
-// Componente de Feature individual
-const FeatureCard = ({ feature, index }) => {
-    const [ref, isVisible] = useInView({ threshold: 0.1, triggerOnce: true });
-    const colorMap = {
-        blue: 'from-blue-500 to-blue-600',
-        green: 'from-green-500 to-green-600',
-        purple: 'from-purple-500 to-purple-600',
-        orange: 'from-orange-500 to-orange-600',
-        pink: 'from-pink-500 to-pink-600',
-        red: 'from-red-500 to-red-600',
-        indigo: 'from-indigo-500 to-indigo-600',
-        emerald: 'from-emerald-500 to-emerald-600',
-        teal: 'from-teal-500 to-teal-600'
-    };
-
+function ModuleCard({ item }: { item: SigescFeatureItem }) {
+    const Icon = item.icon;
     return (
-        <motion.div
-            ref={ref as React.Ref<HTMLDivElement>}
-            initial={{ opacity: 0, y: 50 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
-            whileHover={{ y: -5, transition: { duration: 0.2 } }}
-            className="group"
-        >
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 h-full flex flex-col">
-                {/* Icon */}
-                <div className={`w-14 h-14 rounded-xl bg-gradient-to-r ${colorMap[feature.color]} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                    <feature.icon className="w-7 h-7 text-white" />
+        <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm transition hover:border-slate-300 hover:shadow-md">
+            <Link
+                href={item.href}
+                className="relative block aspect-[16/10] w-full overflow-hidden border-b border-slate-100 bg-slate-100"
+            >
+                <img
+                    src={item.image}
+                    alt={item.name}
+                    loading="lazy"
+                    className="h-full w-full object-contain object-top transition duration-300 group-hover:scale-[1.015]"
+                />
+                {item.isNew && (
+                    <span className="absolute top-3 left-3 rounded bg-[#072235] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#7dd3fc] shadow-sm">
+                        Novo
+                    </span>
+                )}
+            </Link>
+
+            <div className="flex flex-1 flex-col p-6">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#0284c7]">
+                        {item.category}
+                    </span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-100 text-[#072235]">
+                        <Icon className="h-4 w-4" />
+                    </span>
                 </div>
 
-                {/* Content */}
-                <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
-                    {feature.name}
+                <h3 className="mt-2 font-serif text-xl font-semibold text-slate-900 group-hover:text-[#0284c7]">
+                    <Link href={item.href}>{item.name}</Link>
                 </h3>
 
-                <p className="text-gray-600 mb-6 flex-grow leading-relaxed">
-                    {feature.desc}
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                    {item.desc}
                 </p>
 
-                {/* Features List */}
-                <div className="space-y-2 mb-6">
-                    {feature.desc.split(' ').slice(0, 3).map((word, i) => (
-                        <div key={i} className="flex items-center">
-                            <FiCheck className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                            <span className="text-sm text-gray-600">{word}</span>
-                        </div>
+                <ul className="mt-4 flex-1 space-y-2 border-t border-slate-100 pt-4">
+                    {item.highlights.map((bullet) => (
+                        <li
+                            key={bullet}
+                            className="flex items-start gap-2 text-xs leading-relaxed text-slate-700"
+                        >
+                            <FiCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0284c7]" />
+                            <span>{bullet}</span>
+                        </li>
                     ))}
+                </ul>
+
+                <div className="mt-6 pt-1">
+                    <Link
+                        href={item.href}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#072235] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0c324d] sm:text-sm"
+                    >
+                        <span>Explorar módulo</span>
+                        <FiArrowRight className="h-4 w-4" />
+                    </Link>
                 </div>
-
-                {/* CTA */}
-                <motion.button
-                    whileHover={{ x: 5 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => router.get(feature.href)}
-                    className="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-4 rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 flex items-center justify-center group/btn"
-                >
-                    <span>Saber Mais</span>
-                    <FiArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
-                </motion.button>
             </div>
-        </motion.div>
+        </article>
     );
-};
+}
 
-// Componente de loading otimizado
-const FeatureSkeleton = () => (
-    <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 h-64 animate-pulse">
-        <div className="w-12 h-12 bg-gray-200 rounded-xl mb-4"></div>
-        <div className="h-6 bg-gray-200 rounded mb-3"></div>
-        <div className="h-4 bg-gray-200 rounded mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-    </div>
-);
-
-const SolutionsPage = () => {
-    const [activeFilter, setActiveFilter] = useState('all');
+export default function SolutionsPage() {
+    const { props } = usePage<{ auth: any; seo?: SeoPayload }>();
+    const [activeCategory, setActiveCategory] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
-    const [isLoading, setIsLoading] = useState(true);
-    const { props } = usePage();
-    // Simular loading inicial
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setIsLoading(false);
-        }, 1000);
 
-        return () => clearTimeout(timer);
-    }, []);
-
-    const filteredFeatures = useMemo(() => {
-        return features.filter(feature => {
-            const matchesFilter = activeFilter === 'all' ||
-                feature.name.toLowerCase().includes(activeFilter.toLowerCase());
-            const matchesSearch = feature.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                feature.desc.toLowerCase().includes(searchTerm.toLowerCase());
-            return matchesFilter && matchesSearch;
+    const filteredModules = useMemo(() => {
+        const q = searchTerm.trim().toLowerCase();
+        return features.filter((item) => {
+            const matchCat =
+                activeCategory === 'all'
+                    ? true
+                    : activeCategory === 'new'
+                      ? Boolean(item.isNew)
+                      : item.category === activeCategory;
+            const matchSearch =
+                !q ||
+                item.name.toLowerCase().includes(q) ||
+                item.desc.toLowerCase().includes(q) ||
+                item.category.toLowerCase().includes(q) ||
+                item.highlights.some((h) => h.toLowerCase().includes(q));
+            return matchCat && matchSearch;
         });
-    }, [activeFilter, searchTerm]);
-
-    const categories = useMemo(() => [
-        { id: 'all', name: 'Todas as Soluções', count: features.length },
-        { id: 'venda', name: 'Vendas', count: features.filter(f => f.name.includes('Venda') || f.name.includes('Faturamento') || f.name.includes('Dropshipping')).length },
-        { id: 'gestão', name: 'Gestão', count: features.filter(f => f.name.includes('Gestão') || f.name.includes('Funcionários')).length },
-        { id: 'estoque', name: 'Estoque', count: features.filter(f => f.name.includes('Estoque') || f.name.includes('Compras')).length },
-        { id: 'marketing', name: 'Marketing', count: features.filter(f => f.name.includes('Marketing') || f.name.includes('Loja') || f.name.includes('Dropshipping')).length }
-    ], []);
+    }, [activeCategory, searchTerm]);
 
     return (
-        <>
-            <UserLoggedProvider>
-                <Helmet>
-                    <title>Soluções Completas de Gestão Empresarial | SIGESC</title>
-                    <meta name="description" content="Descubra todas as soluções SIGESC: PDV, gestão de estoque, faturamento, dropshipping, marketing e muito mais. Sistema completo para transformar sua empresa." />
-                    <meta name="keywords" content="software gestão, sistema PDV, controle estoque, faturamento, dropshipping Angola, gestão funcionários, marketing, loja virtual, logística, SIGESC Angola" />
-                    <meta property="og:title" content="Soluções de Gestão Empresarial | SIGESC" />
-                    <meta property="og:description" content="Conheça todas as soluções integradas SIGESC, incluindo o novo módulo de dropshipping, para transformar a gestão da sua empresa." />
-                    <meta property="og:type" content="website" />
-                    <link rel="canonical" href={`${SIGESC_SITE_URL}/solucoes`} />
-                    <script type="application/ld+json">
-                        {JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "ItemList",
-                            "name": "Soluções SIGESC",
-                            "description": "Soluções completas de gestão empresarial",
-                            "numberOfItems": features.length,
-                            "itemListElement": features.map((feature, index) => ({
-                                "@type": "ListItem",
-                                "position": index + 1,
-                                "item": {
-                                    "@type": "Service",
-                                    "name": feature.name,
-                                    "description": feature.desc
-                                }
-                            }))
-                        })}
-                    </script>
-                </Helmet>
+        <UserLoggedProvider>
+            <FormStateProvider>
+                <SeoHead
+                    seo={props.seo}
+                    fallbackTitle={`Soluções e Módulos SIGESC | Faturação Eletrónica AGT ${SIGESC_AGT_CERT_NUMBER}, IA, PDV & WhatsApp`}
+                    fallbackDescription="Explore os 19 módulos integrados do SIGESC Comercial em Angola: Faturação Eletrónica AGT, IA Copilot, WhatsApp Live Inbox, PDV, Restauração, Stock, RH e Loja Virtual."
+                />
                 <HeaderComponent auth={props.auth} />
-                {/* Hero Section */}
-                <section className="relative bg-gradient-to-br from-gray-900 to-gray-800 text-white pt-12 pb-20 overflow-hidden sm:pt-16">
-                    <div className="absolute inset-0 bg-black opacity-50"></div>
-                    <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-blue-500 rounded-full filter blur-3xl opacity-20 animate-pulse"></div>
 
-                    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                            className="text-center"
-                        >
-                            <div className="inline-flex items-center bg-blue-500/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
-                                <FiStar className="w-4 h-4 text-blue-300 mr-2" />
-                                <span className="text-blue-200 text-sm font-medium">mais de 10 Soluções Integradas</span>
+                <main className="bg-white text-[#0c1f2c] antialiased">
+                    {/* Hero */}
+                    <section className="bg-[#072235] pt-24 pb-16 text-white sm:pt-28 sm:pb-20">
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <div className="max-w-3xl">
+                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7dd3fc]">
+                                    SIGESC Comercial · Certificação AGT {SIGESC_AGT_CERT_NUMBER}
+                                </p>
+                                <h1 className="mt-3 font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-5xl">
+                                    19 módulos nativos para gerir cada área da sua empresa num só sistema
+                                </h1>
+                                <p className="mt-5 text-base leading-relaxed text-white/80 sm:text-lg">
+                                    Ative apenas o que precisa hoje e acrescente novos módulos à medida que cresce — da Faturação Eletrónica AGT e Ponto de Venda ao Assistente IA Copilot, WhatsApp Live Inbox, Restauração, RH (IRT/INSS) e Loja Virtual.
+                                </p>
                             </div>
 
-                            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-                                <span className="text-white">Soluções Completas para</span>{' '}
-                                <span className="text-blue-400">Sua Empresa</span>
-                            </h1>
-
-                            <p className="text-xl text-gray-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-                                Descubra todas as ferramentas integradas do SIGESC que vão transformar a gestão do seu negócio e impulsionar seus resultados.
-                            </p>
-
-                            {/* Search Bar */}
-                            <div className="max-w-2xl mx-auto mb-12">
-                                <div className="relative">
-                                    <FiSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                            {/* Search & Quick CTA */}
+                            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="relative w-full max-w-md">
+                                    <FiSearch className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                     <input
-                                        type="text"
-                                        placeholder="Buscar soluções..."
+                                        id="solutions-search-input"
+                                        type="search"
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="w-full pl-12 pr-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        placeholder="Pesquisar módulo (ex.: AGT, IA, WhatsApp, Restaurante, IRT...)"
+                                        className="w-full rounded-md border border-white/20 bg-white/10 py-2.5 pr-4 pl-10 text-sm text-white placeholder-white/55 focus:border-[#7dd3fc] focus:bg-white/15 focus:outline-none"
                                     />
                                 </div>
+
+                                <div className="flex flex-wrap gap-3">
+                                    <a
+                                        href={SIGESC_GETTING_STARTED_URL}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 rounded-md bg-[#0284c7] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0369a1]"
+                                    >
+                                        <span>Começar avaliação gratuita</span>
+                                        <FiArrowUpRight className="h-4 w-4" />
+                                    </a>
+                                    <Link
+                                        href="/produtos"
+                                        className="inline-flex items-center gap-2 rounded-md border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                                    >
+                                        <span>Ver outros produtos SIGESC</span>
+                                    </Link>
+                                </div>
                             </div>
-                        </motion.div>
-                    </div>
-                </section>
-
-                {/* Filters Section */}
-                <section className="py-12 bg-gray-50  z-10 shadow-sm">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <div className="flex flex-wrap gap-4 justify-center">
-                            {categories.map((category) => (
-                                <motion.button
-                                    key={category.id}
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={() => setActiveFilter(category.id)}
-                                    className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 ${activeFilter === category.id
-                                        ? 'bg-blue-500 text-white shadow-lg'
-                                        : 'bg-white text-gray-700 hover:bg-gray-100 shadow-md'
-                                        }`}
-                                >
-                                    {category.name}
-                                    <span className="ml-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
-                                        {category.count}
-                                    </span>
-                                </motion.button>
-                            ))}
                         </div>
-                    </div>
-                </section>
+                    </section>
 
-                {/* Features Grid */}
-                <section className="py-20 bg-white">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <AnimatePresence mode="wait">
-                            {isLoading ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                                    {[...Array(6)].map((_, i) => (
-                                        <FeatureSkeleton key={i} />
-                                    ))}
+                    {/* Category Filter & Modules Grid */}
+                    <section className="bg-[#f3f7fa] py-14 sm:py-20">
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <div className="flex flex-wrap gap-2">
+                                {CATEGORY_TABS.map((tab) => {
+                                    const active = activeCategory === tab.id;
+                                    return (
+                                        <button
+                                            key={tab.id}
+                                            type="button"
+                                            onClick={() => setActiveCategory(tab.id)}
+                                            className={`rounded-md px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                                                active
+                                                    ? 'bg-[#072235] text-white shadow-sm'
+                                                    : 'border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-950'
+                                            }`}
+                                        >
+                                            {tab.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {filteredModules.length === 0 ? (
+                                <div className="mt-10 rounded-xl border border-slate-200 bg-white p-10 text-center">
+                                    <p className="font-serif text-xl font-semibold text-slate-900">
+                                        Nenhum módulo encontrado para “{searchTerm}”
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSearchTerm('');
+                                            setActiveCategory('all');
+                                        }}
+                                        className="mt-4 rounded-md bg-[#072235] px-4 py-2 text-xs font-semibold text-white"
+                                    >
+                                        Mostrar todos os 19 módulos
+                                    </button>
                                 </div>
                             ) : (
-                                <motion.div
-                                    key={activeFilter + searchTerm}
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.5 }}
-                                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-                                >
-                                    {filteredFeatures.map((feature, index) => (
-                                        <FeatureCard key={feature.name} feature={feature} index={index} />
+                                <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                                    {filteredModules.map((item) => (
+                                        <ModuleCard key={item.slug} item={item} />
                                     ))}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-
-                        {/* Empty State */}
-                        {filteredFeatures.length === 0 && !isLoading && (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="text-center py-20"
-                            >
-                                <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                                    <FiSearch className="w-12 h-12 text-gray-400" />
                                 </div>
-                                <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                                    Nenhuma solução encontrada
-                                </h3>
-                                <p className="text-gray-600 mb-8">
-                                    Tente ajustar seus filtros ou termos de busca
-                                </p>
-                                <button
-                                    onClick={() => {
-                                        setActiveFilter('all');
-                                        setSearchTerm('');
-                                    }}
-                                    className="px-6 py-3 bg-blue-500 text-white rounded-xl font-medium hover:bg-blue-600 transition-colors"
-                                >
-                                    Ver Todas as Soluções
-                                </button>
-                            </motion.div>
-                        )}
-                    </div>
-                </section>
-
-                {/* Stats Section */}
-                <section className="py-20 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                            {[
-                                { number: '10+', label: 'Soluções Integradas' },
-                                { number: '500+', label: 'Empresas Atendidas' },
-                                { number: '99.9%', label: 'Uptime Garantido' },
-                                { number: '24/7', label: 'Suporte Especializado' }
-                            ].map((stat, index) => (
-                                <motion.div
-                                    key={stat.label}
-                                    initial={{ opacity: 0, y: 30 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                                    viewport={{ once: true }}
-                                    className="text-center"
-                                >
-                                    <div className="text-4xl md:text-5xl font-bold mb-2">
-                                        {stat.number}
-                                    </div>
-                                    <div className="text-blue-100 font-medium">
-                                        {stat.label}
-                                    </div>
-                                </motion.div>
-                            ))}
+                            )}
                         </div>
-                    </div>
-                </section>
+                    </section>
 
-                {/* CTA Section */}
-                <section className="py-20 bg-white">
-                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6 }}
-                            viewport={{ once: true }}
-                        >
-                            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
-                                Pronto para Transformar Sua Empresa?
-                            </h2>
-                            <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
-                                Experimente todas as soluções SIGESC e descubra como podemos impulsionar seu negócio
-                            </p>
-
-                            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                                <motion.button
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    className="px-8 py-4 bg-blue-500 text-white font-semibold rounded-xl shadow-lg hover:bg-blue-600 transition-all duration-300 flex items-center justify-center gap-2"
-                                    onClick={() => router.get('/downloads')}
+                    {/* Cross-link to Sectorial Ecosystem Products */}
+                    <section className="border-t border-slate-200 bg-white py-16 sm:py-20">
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                                <div className="max-w-2xl">
+                                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0284c7]">
+                                        Plataformas especializadas por sector
+                                    </p>
+                                    <h2 className="mt-2 font-serif text-2xl font-semibold text-slate-900 sm:text-3xl">
+                                        Gere uma clínica, consultório dentário, escola, hotel ou holding?
+                                    </h2>
+                                    <p className="mt-2 text-sm text-slate-600 sm:text-base">
+                                        Conheça também as plataformas dedicadas do Ecossistema SIGESC com fluxos específicos para a sua área.
+                                    </p>
+                                </div>
+                                <Link
+                                    href="/produtos"
+                                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#072235] hover:underline"
                                 >
-                                    <FiPlay className="w-5 h-5" />
-                                    Solicitar Demonstração
-                                </motion.button>
-
-                                <motion.button
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    className="px-8 py-4 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:border-blue-300 hover:text-blue-600 transition-all duration-300 flex items-center justify-center gap-2"
-                                    onClick={() => router.get('/contact')}
-                                >
-                                    <FiArrowRight className="w-5 h-5" />
-                                    Falar com Especialista
-                                </motion.button>
+                                    <span>Ver todos os 8 produtos</span>
+                                    <FiArrowRight className="h-4 w-4" />
+                                </Link>
                             </div>
-                        </motion.div>
-                    </div>
-                </section>
-                <FooterComponent />
-            </UserLoggedProvider>
-        </>
-    );
-};
 
-export default SolutionsPage;
+                            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                                {ecosystemProducts
+                                    .filter((p) => p.slug !== 'comercial')
+                                    .slice(0, 4)
+                                    .map((prod) => (
+                                        <Link
+                                            key={prod.slug}
+                                            href={prod.href}
+                                            className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-50/60 transition hover:border-slate-300 hover:bg-white hover:shadow-sm"
+                                        >
+                                            <div className="aspect-[16/10] overflow-hidden border-b border-slate-200/70 bg-slate-100">
+                                                <img
+                                                    src={prod.image}
+                                                    alt={prod.name}
+                                                    loading="lazy"
+                                                    className="h-full w-full object-contain object-top"
+                                                />
+                                            </div>
+                                            <div className="p-4">
+                                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0284c7]">
+                                                    {prod.sector}
+                                                </p>
+                                                <h3 className="mt-1 font-serif text-lg font-semibold text-slate-900">
+                                                    {prod.name}
+                                                </h3>
+                                                <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                                                    {prod.tagline}
+                                                </p>
+                                            </div>
+                                        </Link>
+                                    ))}
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                <FooterComponent />
+            </FormStateProvider>
+        </UserLoggedProvider>
+    );
+}

@@ -4,47 +4,41 @@ import { HeaderComponent } from "@/Components/home/Header";
 import { UserLoggedProvider } from "@/contexts/loggedUser";
 import { FormStateProvider } from "@/contexts/stateForm";
 import FooterComponent from "@/Components/home/Footer";
-import { Helmet } from "react-helmet";
+import SeoHead, { SeoPayload } from "@/Components/seo/SeoHead";
+import { router } from "@inertiajs/react";
+import { decorateOutboundUrl, trackEvent } from "@/services/analytics";
+import { SIGESC_GETTING_STARTED_URL } from "@/services/public/domains";
 import { FiDownload, FiGlobe, FiDatabase, FiTrendingUp, FiUsers, FiStar, FiCheck, FiArrowRight } from "react-icons/fi";
 
-const DownloadPage = (props) => {
+const DownloadPage = (props: { auth?: any; seo?: SeoPayload }) => {
 
-    const handleDownload = (appVersion, appType) => {
-        const downloadLink = route('download', { appType: appType, appVersion: appVersion });
-        window.open(downloadLink, '_blank');
-
-        setTimeout(() => {
-            window.location.href = route('download.thanks');
-        }, 3000);
+    const handleDownload = (_appVersion: string, appType: string) => {
+        trackEvent('download_action_click', { app_type: appType });
+        if (appType === 'online') {
+            window.open(
+                decorateOutboundUrl(SIGESC_GETTING_STARTED_URL, { source: 'downloads' }),
+                '_blank',
+                'noopener,noreferrer'
+            );
+            return;
+        }
+        router.visit('/contact?intent=desktop&product=comercial');
     };
 
     return (
         <UserLoggedProvider>
             <FormStateProvider>
                 <HeaderComponent auth={props.auth} />
-                <Helmet>
-                    <title>Baixe SIGESC - Software de Gestão Empresarial e Comercial para Windows</title>
-                    <meta
-                        name="description"
-                        content="Transforme a gestão comercial da sua empresa com o SIGESC, um software inovador, eficiente e fácil de usar. Baixe agora para Windows e MacOS."
-                    />
-                    <link rel="shortcut icon" type="image/x-icon" href="https://admin.sisgesc.net/favicon.ico" />
-                    <meta
-                        name="keywords"
-                        content="SIGESC, software de gestão angola, software de gestão gratuita, gestão empresarial, software para empresas, controle de estoque, SIGESC download"
-                    />
-                    <meta name="author" content="SIGESC TECH" />
-                    <meta property="og:title" content="Baixe SIGESC - Software de Gestão Completo" />
-                    <meta property="og:description" content="Transforme a gestão da sua empresa com o SIGESC. Download gratuito disponível." />
-                    <meta property="og:image" content="https://admin.sisgesc.net/og-image.jpg" />
-                </Helmet>
+                <SeoHead
+                    seo={props.seo}
+                    fallbackTitle="Downloads SIGESC | Cloud, Desktop Windows/macOS e Modo Offline em Angola"
+                    fallbackDescription="Aceda imediatamente ao SIGESC Comercial na Cloud ou solicite o instalador Desktop / Offline assistido para Windows e macOS em Angola."
+                />
 
                 <main className="flex-grow">
                     {/* Hero Section */}
-                    <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white py-20 px-6 overflow-hidden">
+                    <section className="relative bg-[#072030] text-white py-20 px-6 overflow-hidden">
                         <div className="absolute inset-0 bg-black opacity-10"></div>
-                        <div className="absolute top-0 right-0 -mt-16 -mr-16 w-40 h-40 bg-white opacity-10 rounded-full"></div>
-                        <div className="absolute bottom-0 left-0 -mb-16 -ml-16 w-40 h-40 bg-white opacity-10 rounded-full"></div>
 
                         <motion.div
                             initial={{ opacity: 0, y: 50 }}
@@ -56,40 +50,40 @@ const DownloadPage = (props) => {
                                 initial={{ scale: 0.9 }}
                                 animate={{ scale: 1 }}
                                 transition={{ duration: 0.5, delay: 0.2 }}
-                                className="inline-flex items-center justify-center w-24 h-24 bg-white bg-opacity-20 rounded-full mb-6 backdrop-blur-sm"
+                                className="inline-flex items-center justify-center w-20 h-20 bg-white/10 rounded-2xl mb-6 backdrop-blur-sm"
                             >
-                                <FiDownload className="w-12 h-12 text-white" />
+                                <FiDownload className="w-10 h-10 text-[#7dd3fc]" />
                             </motion.div>
 
-                            <h1 className="text-4xl md:text-5xl lg:text-6xl text-white font-bold mb-6 leading-tight">
-                                Potencialize sua <span className="text-blue-300">Gestão Empresarial</span>
+                            <h1 className="font-serif text-4xl md:text-5xl text-white font-semibold mb-6 leading-tight">
+                                SIGESC Cloud & Instalador <span className="text-[#7dd3fc]">Desktop Offline</span>
                             </h1>
 
-                            <p className="text-xl md:text-2xl text-blue-100 mb-10 max-w-3xl mx-auto leading-relaxed">
-                                Baixe o SIGESC e transforme a maneira como você gerencia seu negócio com ferramentas profissionais e intuitivas.
+                            <p className="text-lg md:text-xl text-slate-200 mb-10 max-w-3xl mx-auto leading-relaxed">
+                                Comece imediatamente no navegador ou solicite a instalação local assistida com sincronização automática para lojas e pontos de venda em Angola.
                             </p>
 
-                            <div className="flex flex-col sm:flex-row justify-center items-center gap-6 mb-12">
+                            <div className="flex flex-col sm:flex-row justify-center items-center gap-5 mb-12">
                                 <motion.button
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={() => handleDownload('2_0_3', 'offline')}
-                                    className="flex items-center justify-center gap-3 bg-white text-blue-700 font-semibold text-lg px-8 py-4 rounded-xl shadow-2xl hover:shadow-lg transition-all duration-300 w-full sm:w-auto"
+                                    whileHover={{ scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    onClick={() => handleDownload('3_0_0', 'online')}
+                                    className="flex items-center justify-center gap-3 bg-[#00a5cf] hover:bg-[#0090b5] text-white font-semibold text-base px-8 py-4 rounded-xl shadow-xl transition-all duration-300 w-full sm:w-auto"
                                 >
-                                    <FiDatabase className="w-6 h-6" />
-                                    Versão Local
-                                    <FiDownload className="w-5 h-5" />
+                                    <FiGlobe className="w-5 h-5" />
+                                    Aceder ao SIGESC Cloud
+                                    <FiArrowRight className="w-5 h-5" />
                                 </motion.button>
 
                                 <motion.button
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={() => handleDownload('3_0_0', 'online')}
-                                    className="flex items-center justify-center gap-3 bg-blue-500 text-white font-semibold text-lg px-8 py-4 rounded-xl shadow-2xl hover:shadow-lg transition-all duration-300 w-full sm:w-auto"
+                                    whileHover={{ scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    onClick={() => handleDownload('3_0_0', 'offline')}
+                                    className="flex items-center justify-center gap-3 bg-white text-[#072030] font-semibold text-base px-8 py-4 rounded-xl shadow-xl hover:bg-slate-100 transition-all duration-300 w-full sm:w-auto"
                                 >
-                                    <FiGlobe className="w-6 h-6" />
-                                    Versão Online
-                                    <FiArrowRight className="w-5 h-5" />
+                                    <FiDatabase className="w-5 h-5" />
+                                    Pedir Instalador Local / Offline
+                                    <FiDownload className="w-5 h-5" />
                                 </motion.button>
                             </div>
 
@@ -256,21 +250,21 @@ const DownloadPage = (props) => {
                                     {
                                         icon: <FiTrendingUp className="w-8 h-8" />,
                                         title: "Gestão Completa",
-                                        description: "Controle total sobre vendas, estoque, funcionários e finanças em um único sistema integrado.",
+                                        description: "Controlo total sobre vendas, stock, colaboradores e finanças num único sistema certificado pela AGT.",
                                         color: "text-blue-600",
                                         bgColor: "bg-blue-100"
                                     },
                                     {
                                         icon: <FiUsers className="w-8 h-8" />,
-                                        title: "Multi-usuário",
-                                        description: "Trabalhe em equipe com diferentes níveis de acesso e permissões personalizadas.",
+                                        title: "Multiutilizador",
+                                        description: "Trabalhe em equipa com diferentes níveis de acesso e permissões personalizadas por função.",
                                         color: "text-green-600",
                                         bgColor: "bg-green-100"
                                     },
                                     {
                                         icon: <FiStar className="w-8 h-8" />,
                                         title: "Interface Intuitiva",
-                                        description: "Design moderno e fácil de usar, reduzindo a curva de aprendizado e aumentando a produtividade.",
+                                        description: "Design moderno e rápido de operar, reduzindo o tempo de formação no balcão e escritório.",
                                         color: "text-purple-600",
                                         bgColor: "bg-purple-100"
                                     }
@@ -311,25 +305,25 @@ const DownloadPage = (props) => {
                                 className="text-center mb-16"
                             >
                                 <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                                    O que nossos clientes dizem
+                                    O que os nossos clientes dizem
                                 </h2>
                                 <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-                                    Empresas que transformaram sua gestão com o SIGESC
+                                    Empresas angolanas que modernizaram a sua gestão com o SIGESC
                                 </p>
                             </motion.div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 {[
                                     {
-                                        name: "João Silva",
-                                        company: "Silva Comércio Ltda",
-                                        feedback: "O SIGESC revolucionou nossa forma de gerenciar o negócio. A eficiência aumentou em 40% e temos total controle sobre nossas operações.",
+                                        name: "João Domingos",
+                                        company: "Kwanza Comércio Geral, Lda (Luanda)",
+                                        feedback: "O SIGESC modernizou toda a nossa faturação eletrónica AGT e controlo de stock. A rapidez no balcão aumentou e temos visibilidade diária da tesouraria.",
                                         rating: 5
                                     },
                                     {
                                         name: "Maria Santos",
-                                        company: "P.D.Andre Comercio Geral",
-                                        feedback: "Recomendo para qualquer empresa que queira otimizar seus processos. A equipe de suporte é excepcional e sempre pronta para ajudar.",
+                                        company: "P.D. André Comércio Geral, Lda (Benguela)",
+                                        feedback: "Recomendo a qualquer empresa em Angola que procure rigor fiscal e simplicidade operacional. A equipa de suporte local está sempre pronta para apoiar.",
                                         rating: 5
                                     }
                                 ].map((testimonial, index) => (

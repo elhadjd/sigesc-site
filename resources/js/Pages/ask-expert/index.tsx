@@ -18,11 +18,15 @@ export default function AskExpertIndex({
     const [askerName, setAskerName] = useState('');
     const [askerEmail, setAskerEmail] = useState('');
     const [loading, setLoading] = useState(false);
-    const flash = (usePage().props as any).flash;
+    const [submitError, setSubmitError] = useState<string | null>(null);
+    const pageProps = usePage().props as any;
+    const flash = pageProps.flash;
+    const validationErrors = pageProps.errors as Record<string, string> | undefined;
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
         setLoading(true);
+        setSubmitError(null);
         router.post(
             '/pergunte-ao-especialista',
             {
@@ -31,6 +35,14 @@ export default function AskExpertIndex({
                 asker_email: askerEmail,
             },
             {
+                onError: (errs) => {
+                    const first = Object.values(errs)[0];
+                    setSubmitError(
+                        typeof first === 'string'
+                            ? first
+                            : 'Verifique a pergunta (mínimo 12 caracteres) ou tente novamente dentro de instantes.'
+                    );
+                },
                 onFinish: () => setLoading(false),
             }
         );
@@ -62,6 +74,15 @@ export default function AskExpertIndex({
                         {flash?.success && (
                             <div className="mt-6 rounded-xl bg-emerald-50 px-4 py-3 text-emerald-800">
                                 {flash.success}
+                            </div>
+                        )}
+
+                        {(submitError || validationErrors?.question) && (
+                            <div
+                                role="alert"
+                                className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+                            >
+                                {submitError || validationErrors?.question}
                             </div>
                         )}
 

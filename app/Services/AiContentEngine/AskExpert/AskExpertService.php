@@ -155,7 +155,11 @@ PROMPT
 
             $fresh = $question->fresh(['article']);
             $this->mailer->notifyAnswer($fresh);
-            event(new ExpertAnswerReady($fresh));
+            try {
+                event(new ExpertAnswerReady($fresh));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('AskExpert broadcast failed', ['error' => $e->getMessage()]);
+            }
 
             $job->update([
                 'status' => 'completed',

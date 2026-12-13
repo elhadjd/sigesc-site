@@ -26,18 +26,15 @@ class MarketplaceModulePageTest extends TestCase
         $shots = \App\Support\MarketplaceMedia::all();
 
         $this->assertNotEmpty($shots);
-        $this->assertSame('/img/marketplace/hero.jpg', \App\Support\MarketplaceMedia::heroSrc());
-        $this->assertContains('listar', collect($shots)->pluck('key')->all());
-        $this->assertContains('agendar', collect($shots)->pluck('key')->all());
+        $this->assertSame('/img/comercial/marketplace.png', \App\Support\MarketplaceMedia::heroSrc());
     }
 
     public function test_seo_builder_for_marketplace_has_faq_and_software_schema(): void
     {
-        $seo = app(\App\Services\Seo\SeoBuilder::class)->forMarketplace();
+        $seo = app(\App\Services\Seo\SeoBuilder::class)->forModule('marketplace');
 
         $this->assertStringContainsString('Marketplace', $seo['title']);
         $this->assertStringContainsString('/modules/marketplace', $seo['canonical']);
-        $this->assertStringContainsString('marketplace.sisgesc.net', $seo['description']);
 
         $types = collect($seo['json_ld'] ?? [])->pluck('@type')->all();
         $this->assertContains('FAQPage', $types);

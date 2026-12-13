@@ -51,10 +51,15 @@ class HandleInertiaRequests extends Middleware
             'canAccessAiContent' => $canAccessAiContent,
             'sigesc' => [
                 'agt_certification' => config('sigesc.agt_certification'),
+                'analytics' => [
+                    'ga4_id' => config('sigesc.analytics.ga4_id'),
+                    'meta_pixel_id' => config('sigesc.analytics.meta_pixel_id'),
+                ],
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                'message' => fn () => $request->session()->get('message'),
             ],
         ];
     }

@@ -102,29 +102,29 @@ export default function PrivacyComponent() {
                 "Portabilidade de dados",
                 "Limitar o tratamento de dados"
             ],
-            note: "Para exercer estes direitos, contacte-nos através do email: privacidade@sisgesc.net"
+            note: "Para exercer estes direitos, contacte-nos através do email: comercial.sigesc@gmail.com"
         },
         {
             id: 'cookies',
             icon: "🍪",
             title: "7. Cookies e Tecnologias Similares",
-            content: "Utilizamos cookies para melhorar a experiência do usuário:",
+            content: "Utilizamos cookies para melhorar a experiência do utilizador:",
             list: [
-                "Cookies essenciais (funcionamento da plataforma)",
-                "Cookies de desempenho (análise de uso)",
-                "Cookies de funcionalidade (preferências)",
-                "Cookies de marketing (publicidade)"
+                "Cookies essenciais (funcionamento seguro da plataforma)",
+                "Cookies analíticos (medição de desempenho mediante consentimento)",
+                "Cookies de funcionalidade (preferências de sessão)",
+                "Cookies de atribuição comercial (campanhas UTM / marketing mediante consentimento)"
             ],
-            note: "Pode gerir as preferências de cookies através das definições do seu browser."
+            note: "Pode aceitar apenas cookies essenciais ou personalizar a sua escolha na barra de privacidade do portal ou nas definições do navegador."
         },
         {
             id: 'data-retention',
             icon: "💾",
             title: "8. Conservação de Dados",
-            content: "Conservamos seus dados pessoais apenas pelo tempo necessário:",
+            content: "Conservamos os seus dados pessoais apenas pelo tempo necessário:",
             list: [
                 "Dados de clientes ativos: Durante a relação contratual",
-                "Dados para fins fiscais: 10 anos conforme lei angolana",
+                "Dados para fins fiscais: 10 anos conforme legislação fiscal angolana",
                 "Dados de marketing: Até revogação do consentimento",
                 "Dados de backup: Período limitado com segurança"
             ]
@@ -135,11 +135,11 @@ export default function PrivacyComponent() {
             title: "9. Alterações à Política de Privacidade",
             content: "Esta política pode ser atualizada periodicamente. Alterações significativas serão comunicadas:",
             list: [
-                "Notificação por email aos usuários registados",
+                "Notificação por email aos utilizadores registados",
                 "Aviso destacado no website e aplicação",
                 "Atualização da data de revisão nesta página"
             ],
-            note: "Última atualização: 01 de Fevereiro de 2024"
+            note: "Última atualização: 2026"
         },
         {
             id: 'contact',
@@ -147,10 +147,10 @@ export default function PrivacyComponent() {
             title: "10. Contacto",
             content: "Para questões sobre privacidade ou proteção de dados:",
             list: [
-                "Email: comercial.sisgesc@gmail.com",
-                "Telefone: +244 923 456 789",
+                "Email: comercial.sigesc@gmail.com",
+                "Telefone: +244 929 147 445",
                 "Endereço: Luanda, Angola",
-                "Horário: Seg-Sex, 8h-18h"
+                "Horário: Seg-Sex, 8h-18h (WAT)"
             ]
         }
     ];
@@ -158,13 +158,13 @@ export default function PrivacyComponent() {
     return (
         <>
             <Head>
-                <title>Política de Privacidade | SIGESC TECH</title>
-                <meta name="description" content="Conheça nossa Política de Privacidade. Comprometidos com a proteção de dados e transparência no tratamento das informações dos nossos usuários." />
-                <meta name="keywords" content="política de privacidade, proteção de dados, SIGESC, segurança de dados, Angola" />
-                <meta property="og:title" content="Política de Privacidade | SIGESC TECH" />
-                <meta property="og:description" content="Conheça nossa Política de Privacidade e como protegemos seus dados." />
+                <title>Política de Privacidade | SIGESC Angola</title>
+                <meta name="description" content="Conheça a Política de Privacidade do SIGESC em Angola. Transparência, consentimento de cookies e proteção de dados empresariais e fiscais." />
+                <meta name="keywords" content="política de privacidade SIGESC, proteção de dados Angola, segurança de dados ERP" />
+                <meta property="og:title" content="Política de Privacidade | SIGESC Angola" />
+                <meta property="og:description" content="Conheça a Política de Privacidade do SIGESC e como protegemos os seus dados." />
                 <meta name="robots" content="index, follow" />
-                <link rel="canonical" href="https://seusite.com/privacy" />
+                <link rel="canonical" href="https://sisgesc.net/resources/privacy" />
             </Head>
 
             <div className="mt-10 bg-gradient-to-b from-gray-50 to-gray-100 py-12">

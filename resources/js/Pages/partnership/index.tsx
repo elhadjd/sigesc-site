@@ -31,11 +31,11 @@ type Plan = {
 };
 
 const partnerBenefits = [
-    'Revenda e implantação do SIGESC junto de PME',
-    '10 Licenças (cloud e offline) inclusas',
-    'Faturação eletrónica certificada AGT',
-    'PDV, stock, finanças, compras e RH',
-    'Suporte comercial para o seu território',
+    'Revenda e implantação do SIGESC junto de PME em Angola',
+    'Licenças ilimitadas (cloud e versão offline) incluídas',
+    'Faturação eletrónica certificada AGT (FE/323/AGT/2026)',
+    'Acesso aos 19 módulos: PDV, Restauração, Stock, IA, WhatsApp e RH',
+    'Suporte técnico e comercial direto para o seu território',
 ];
 
 const freelancerBenefits = [
@@ -58,15 +58,17 @@ export default function PartnershipIndex({
     const [ready, setReady] = useState(false);
     const freelancer = plan.freelancer;
     const commission = freelancer?.commission_formatted || '30%';
+    const licensesLabel =
+        plan.offline_licenses_note || 'Licenças ilimitadas (cloud e offline)';
 
     const faqs = [
         {
             q: 'Quanto custa a parceria Parceiro?',
-            a: `A mensalidade do programa Parceiro SIGESC é de ${plan.price_formatted}, com 10 licenças inclusas.`,
+            a: `A mensalidade do programa Parceiro SIGESC é de ${plan.price_formatted}/mês, com ${licensesLabel.toLowerCase()}.`,
         },
         {
             q: 'As licenças são limitadas?',
-            a: 'Sim. No plano Parceiro são 10 licenças para cloud e versão offline.',
+            a: 'Não. No plano Parceiro dispõe de licenças ilimitadas para comercializar e implantar o SIGESC (cloud e versão offline).',
         },
         {
             q: 'O que é a parceria Freelancer?',
@@ -89,22 +91,21 @@ export default function PartnershipIndex({
                 <SeoHead
                     seo={seo}
                     fallbackTitle={`Parceria SIGESC | ${plan.price_formatted}/mês · Freelancer ${commission}`}
-                    fallbackDescription={`Parceiro SIGESC: ${plan.price_formatted}/mês com 10 licenças. Freelancer: indique clientes e ganhe ${commission} de comissão.`}
+                    fallbackDescription={`Parceiro SIGESC: ${plan.price_formatted}/mês com licenças ilimitadas. Freelancer: indique clientes e ganhe ${commission} de comissão.`}
                 />
                 <HeaderComponent auth={auth as any} />
 
                 <main className="partnership-page bg-[#071820] text-white">
-                    <section className="relative min-h-[100svh] overflow-hidden">
+                    <section className="relative min-h-[78svh] overflow-hidden">
                         <div
-                            className="absolute inset-0 bg-cover bg-center"
+                            className="absolute inset-0 bg-cover bg-top"
                             style={{
                                 backgroundImage:
-                                    "linear-gradient(105deg, rgba(7,24,32,.92) 0%, rgba(7,24,32,.72) 42%, rgba(7,24,32,.35) 100%), url('/img/dashboard-sigesc-angola.png')",
+                                    "linear-gradient(105deg, rgba(7,24,32,.95) 0%, rgba(7,24,32,.85) 50%, rgba(7,24,32,.55) 100%), url('/img/comercial/dashboard.png')",
                             }}
                         />
-                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(0,165,207,.28),transparent_42%)]" />
 
-                        <div className="relative mx-auto flex min-h-[calc(100svh-5.75rem)] max-w-6xl flex-col justify-end px-4 pb-16 pt-16 sm:min-h-[calc(100svh-6.25rem)] sm:px-6 sm:pb-20 sm:pt-20">
+                        <div className="relative mx-auto flex min-h-[72svh] max-w-6xl flex-col justify-end px-4 pb-16 pt-20 sm:px-6 sm:pb-20">
                             <motion.p
                                 initial={{ opacity: 0, y: 16 }}
                                 animate={ready ? { opacity: 1, y: 0 } : undefined}
@@ -119,16 +120,15 @@ export default function PartnershipIndex({
                                 transition={{ duration: 0.6, delay: 0.08 }}
                                 className="mt-4 max-w-3xl font-serif text-3xl leading-tight text-white sm:text-5xl"
                             >
-                                Dois caminhos de parceria com o nosso sistema
+                                Dois caminhos de parceria com o ecossistema SIGESC
                             </motion.h1>
                             <motion.p
                                 initial={{ opacity: 0, y: 18 }}
                                 animate={ready ? { opacity: 1, y: 0 } : undefined}
                                 transition={{ duration: 0.55, delay: 0.16 }}
-                                className="mt-5 max-w-xl text-lg text-white/80"
+                                className="mt-5 max-w-xl text-lg text-white/85"
                             >
-                                Parceiro: {plan.price_formatted}/mês com 10 licenças. Freelancer:
-                                indique clientes e ganhe {commission} de comissão.
+                                Parceiro: {plan.price_formatted}/mês com licenças ilimitadas (cloud e offline). Freelancer: indique clientes e ganhe {commission} de comissão.
                             </motion.p>
                             <motion.div
                                 initial={{ opacity: 0, y: 14 }}
@@ -137,17 +137,17 @@ export default function PartnershipIndex({
                                 className="mt-8 flex flex-wrap gap-3"
                             >
                                 <Link
-                                    href="/contact"
+                                    href="/contact?intent=partner&plan=parceiro-40000"
                                     className="bg-[#00a5cf] px-6 py-3 text-sm font-semibold tracking-wide text-[#071820] transition hover:bg-[#3ec4e6]"
                                 >
                                     Pedir parceria
                                 </Link>
-                                <a
-                                    href={plan.register_url}
+                                <Link
+                                    href="/contact?intent=freelancer&plan=freelancer-30"
                                     className="border border-white/40 px-6 py-3 text-sm font-semibold tracking-wide text-white transition hover:border-white hover:bg-white/10"
                                 >
-                                    Registar conta
-                                </a>
+                                    Candidatar como Freelancer (30%)
+                                </Link>
                             </motion.div>
                         </div>
                     </section>
@@ -158,7 +158,7 @@ export default function PartnershipIndex({
                                 Escolha o tipo de parceria
                             </h2>
                             <p className="mt-4 max-w-2xl text-white/75">
-                                Revenda e implantar como Parceiro, ou indicar clientes como Freelancer.
+                                Revenda e implantação técnica como Parceiro Oficial, ou indicação comercial como Freelancer.
                             </p>
 
                             <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -170,13 +170,13 @@ export default function PartnershipIndex({
                                     className="border border-white/15 bg-[#071820] p-8 sm:p-10"
                                 >
                                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7fd4e8]">
-                                        Parceiro
+                                        Parceiro Oficial
                                     </p>
                                     <p className="mt-3 font-serif text-5xl text-white sm:text-6xl">
                                         {plan.price_formatted}
                                         <span className="ml-2 text-xl text-white/60">/mês</span>
                                     </p>
-                                    <p className="mt-4 text-white/80">10 licenças inclusas (cloud e offline)</p>
+                                    <p className="mt-4 text-white/80">{licensesLabel}</p>
                                     <ul className="mt-8 space-y-3 text-white/85">
                                         {partnerBenefits.map((item) => (
                                             <li key={item} className="flex gap-3">
@@ -189,10 +189,10 @@ export default function PartnershipIndex({
                                         Certificação AGT {plan.agt_cert}
                                     </p>
                                     <Link
-                                        href="/contact"
+                                        href="/contact?intent=partner&plan=parceiro-40000"
                                         className="mt-8 inline-flex bg-white px-5 py-3 text-sm font-semibold text-[#071820] transition hover:bg-[#7fd4e8]"
                                     >
-                                        Quero ser parceiro (10 licenças)
+                                        Quero ser parceiro (licenças ilimitadas)
                                     </Link>
                                 </motion.div>
 
@@ -224,7 +224,7 @@ export default function PartnershipIndex({
                                     </ul>
                                     <p className="mt-5 text-sm text-white/55">Sem mensalidade · só comissão</p>
                                     <Link
-                                        href="/contact"
+                                        href="/contact?intent=freelancer&plan=freelancer-30"
                                         className="mt-8 inline-flex bg-[#00a5cf] px-5 py-3 text-sm font-semibold text-[#071820] transition hover:bg-[#3ec4e6]"
                                     >
                                         Quero ser freelancer
@@ -238,32 +238,31 @@ export default function PartnershipIndex({
                         <div
                             className="absolute inset-0 bg-cover bg-center opacity-30"
                             style={{
-                                backgroundImage:
-                                    "url('/img/point-of-sale/software de gestao angola pdv-vendas-rapidas.png')",
+                                backgroundImage: "url('/img/comercial/pdv-terminal.png')",
                             }}
                         />
                         <div className="absolute inset-0 bg-[#071820]/85" />
                         <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6">
                             <h2 className="font-serif text-3xl text-white sm:text-4xl">
-                                10 licenças para parceiros
+                                Licenças ilimitadas para parceiros
                             </h2>
                             <p className="mt-4 max-w-2xl text-lg text-white/75">
-                                No plano Parceiro, você recebe 10 licenças (cloud e offline) — ideais
-                                para começar a sua carteira de clientes em Angola.
+                                No plano Parceiro ({plan.price_formatted}/mês), recebe licenças ilimitadas (cloud e offline) — ideais
+                                para escalar a sua carteira de clientes empresariais em Angola.
                             </p>
                             <div className="mt-10 grid gap-8 sm:grid-cols-3">
                                 {[
                                     {
                                         title: 'Cloud e offline',
-                                        body: 'Implante no posto do cliente ou na nuvem, com sincronização quando houver rede.',
+                                        body: 'Implante no posto do cliente ou na nuvem, com sincronização automática quando houver rede.',
                                     },
                                     {
-                                        title: '10 licenças inclusas',
-                                        body: 'Comece com 10 licenças no plano Parceiro, sem custos adicionais por elas.',
+                                        title: 'Licenças ilimitadas incluídas',
+                                        body: 'Ative e gira clientes sem teto de licenças no plano Parceiro, maximizando a sua margem recorrente.',
                                     },
                                     {
                                         title: 'Freelancer à parte',
-                                        body: `Se preferir só indicar clientes, o modelo Freelancer paga ${commission} de comissão.`,
+                                        body: `Se preferir só indicar clientes, o modelo Freelancer paga ${commission} de comissão sem mensalidade.`,
                                     },
                                 ].map((block, index) => (
                                     <motion.div
@@ -294,7 +293,7 @@ export default function PartnershipIndex({
                             </div>
                             <div className="mt-12 flex flex-wrap gap-3">
                                 <Link
-                                    href="/contact"
+                                    href="/contact?intent=partner"
                                     className="bg-[#00a5cf] px-6 py-3 text-sm font-semibold text-[#071820] transition hover:bg-[#3ec4e6]"
                                 >
                                     Contactar comercial

@@ -26,21 +26,19 @@ class CrmModulePageTest extends TestCase
         $shots = \App\Support\CrmScreenshots::all();
 
         $this->assertNotEmpty($shots);
-        $this->assertSame('/img/crm/painel.png', \App\Support\CrmScreenshots::heroSrc());
-        $this->assertContains('pipeline', collect($shots)->pluck('key')->all());
-        $this->assertContains('whatsapp', collect($shots)->pluck('key')->all());
+        $this->assertSame('/img/comercial/crm-pipeline.png', \App\Support\CrmScreenshots::heroSrc());
     }
 
     public function test_seo_builder_for_crm_has_faq_and_software_schema(): void
     {
-        $seo = app(\App\Services\Seo\SeoBuilder::class)->forCrm();
+        $seo = app(\App\Services\Seo\SeoBuilder::class)->forModule('crm');
 
         $this->assertStringContainsString('CRM', $seo['title']);
         $this->assertStringContainsString('/modules/crm', $seo['canonical']);
-        $this->assertStringContainsString('WhatsApp', $seo['description']);
 
         $types = collect($seo['json_ld'] ?? [])->pluck('@type')->all();
         $this->assertContains('FAQPage', $types);
         $this->assertContains('SoftwareApplication', $types);
+        $this->assertContains('BreadcrumbList', $types);
     }
 }

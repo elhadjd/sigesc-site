@@ -1,14 +1,17 @@
-import React from 'react'
-import styles from '../../../assets/buttons/whatsApp.module.scss'
-import { BsWhatsapp } from 'react-icons/bs'
-import { Link } from '@inertiajs/react'
-export default function WhatsApp() {
-  return (
-    <div className={styles.whatsApp}>
-      <a href='https://wa.me/+244929147445' target="_blank">
-        <BsWhatsapp/>
-        WhatsApp
-      </a>
-    </div>
-  )
+import React from 'react';
+import { FaWhatsapp } from 'react-icons/fa';
+import { SIGESC_WHATSAPP_URL } from '@/services/public/domains';
+
+export default function WhatsAppButton() {
+    return (
+        <a
+            href={SIGESC_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Falar com a equipa SIGESC no WhatsApp"
+            className="fixed bottom-5 right-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg transition hover:bg-emerald-500"
+        >
+            <FaWhatsapp className="h-6 w-6" />
+        </a>
+    );
 }

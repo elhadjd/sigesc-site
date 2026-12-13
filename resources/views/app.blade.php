@@ -1,18 +1,45 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="pt-AO">
 
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-C4R6W7PSK6"></script>
+    @php
+        $ga4Id = config('sigesc.analytics.ga4_id');
+        $gscVerification = config('sigesc.analytics.google_site_verification');
+        $metaPixelId = config('sigesc.analytics.meta_pixel_id');
+    @endphp
+    @if ($gscVerification)
+        <meta name="google-site-verification" content="{{ $gscVerification }}">
+    @endif
     <script>
         window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
-        gtag('config', 'G-C4R6W7PSK6');
+        function gtag() { dataLayer.push(arguments); }
+        window.__SIGESC_TRACKING__ = {
+            ga4Id: @json($ga4Id),
+            metaPixelId: @json($metaPixelId),
+        };
+        (function () {
+            var stored = null;
+            try { stored = JSON.parse(localStorage.getItem('sigesc_cookie_consent_v1') || 'null'); } catch (e) {}
+            var analyticsGranted = stored && stored.analytics === true ? 'granted' : 'denied';
+            var marketingGranted = stored && stored.marketing === true ? 'granted' : 'denied';
+            gtag('consent', 'default', {
+                analytics_storage: analyticsGranted,
+                ad_storage: marketingGranted,
+                ad_user_data: marketingGranted,
+                ad_personalization: marketingGranted,
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+                wait_for_update: 500
+            });
+        })();
     </script>
+    @if ($ga4Id)
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4Id }}"></script>
+        <script>
+            gtag('js', new Date());
+            gtag('config', @json($ga4Id), { anonymize_ip: true });
+        </script>
+    @endif
 
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">

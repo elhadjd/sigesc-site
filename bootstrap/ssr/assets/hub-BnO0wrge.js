@@ -1,0 +1,25 @@
+import { jsx } from "react/jsx-runtime";
+import { P as ProductShowcasePage } from "./ProductShowcasePage-DcUg1M_5.js";
+import "react";
+import "@inertiajs/react";
+import "./Header-CMTQ6ij1.js";
+import "axios";
+import "react-icons/ai";
+import "react-icons/bi";
+import "react-icons/bs";
+import "react-icons/fa";
+import "framer-motion";
+import "./index-DJUNAe3r.js";
+import "react-toastify";
+import "./stateForm-Bu3iJ9Yg.js";
+import "react-icons/fa6";
+import "react-icons/ri";
+import "react-icons/fi";
+import "./SeoHead-D8rSQgYV.js";
+import "react-helmet";
+function HubProductPage(props) {
+  return /* @__PURE__ */ jsx(ProductShowcasePage, { ...props });
+}
+export {
+  HubProductPage as default
+};

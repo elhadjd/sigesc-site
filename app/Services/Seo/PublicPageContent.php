@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 class PublicPageContent
 {
     /**
-     * @return list<array{name: string, slug: string, description: string, href: string}>
+     * @return list<array<string, mixed>>
      */
     public function modules(): array
     {
@@ -19,13 +19,176 @@ class PublicPageContent
             ->map(fn (array $module) => [
                 'name' => $module['name'],
                 'slug' => $module['slug'],
+                'aliases' => $module['aliases'] ?? [],
+                'category' => $module['category'] ?? 'Gestão Comercial',
+                'is_new' => (bool) ($module['is_new'] ?? false),
+                'badge' => $module['badge'] ?? 'Módulo SIGESC Comercial',
+                'kicker' => $module['kicker'] ?? ('Módulo SIGESC · '.($module['category'] ?? 'ERP')),
+                'headline' => $module['headline'] ?? ($module['name'].' — SIGESC Angola'),
+                'lead' => $module['lead'] ?? $module['description'],
                 'description' => $module['description'],
                 'keywords' => $module['keywords'] ?? null,
+                'image' => $module['image'] ?? '/img/comercial/dashboard.png',
+                'stats' => $module['stats'] ?? [],
                 'highlights' => $module['highlights'] ?? [],
+                'screenshots' => $module['screenshots'] ?? [],
+                'capabilities' => $module['capabilities'] ?? [],
+                'faqs' => $module['faqs'] ?? [],
                 'href' => url('/modules/'.$module['slug']),
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function resolveModule(string $raw): ?array
+    {
+        $normalized = \Illuminate\Support\Str::slug(str_replace(['_', ' '], '-', $raw));
+
+        foreach ($this->modules() as $mod) {
+            if ($mod['slug'] === $normalized) {
+                return $mod;
+            }
+            if (\Illuminate\Support\Str::slug($mod['name']) === $normalized) {
+                return $mod;
+            }
+            foreach (($mod['aliases'] ?? []) as $alias) {
+                if (\Illuminate\Support\Str::slug((string) $alias) === $normalized) {
+                    return $mod;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function moduleShowcasePayload(string $raw): array
+    {
+        $mod = $this->resolveModule($raw);
+        $agt = config('geo.certification.number', config('sigesc.agt_certification.number', 'FE/323/AGT/2026'));
+        $adminUrl = (string) config('sigesc.admin_url', 'https://admin.sisgesc.net');
+        $gettingStarted = (string) config('sigesc.getting_started_url', $adminUrl.'/getting-started');
+
+        if (! $mod) {
+            $title = ucwords(str_replace(['-', '_'], ' ', $raw));
+            $slug = \Illuminate\Support\Str::slug($raw);
+
+            return [
+                'slug' => $slug,
+                'name' => $title,
+                'short_name' => $title,
+                'sector' => 'Módulo SIGESC Comercial',
+                'badge' => "SIGESC Comercial · AGT {$agt}",
+                'kicker' => 'Módulo SIGESC Comercial',
+                'tagline' => 'Integrado nativamente ao ERP SIGESC Comercial em Angola',
+                'headline' => "{$title} — Gestão integrada no SIGESC Comercial",
+                'lead' => "Gira {$title} em total integração com PDV, faturação eletrónica AGT ({$agt}), stock e tesouraria.",
+                'description' => "Módulo {$title} do software de gestão SIGESC Comercial em Angola.",
+                'product_url' => $adminUrl,
+                'browser_host' => 'admin.sisgesc.net',
+                'agt_cert' => $agt,
+                'primary_cta' => ['label' => 'Testar no SIGESC Comercial', 'href' => $gettingStarted, 'external' => true],
+                'secondary_cta' => ['label' => 'Ver todos os 19 módulos', 'href' => '/solutions', 'external' => false],
+                'stats' => [
+                    ['value' => $agt, 'label' => 'Certificação oficial AGT'],
+                    ['value' => '100% Integrado', 'label' => 'Mesmo banco de dados ERP'],
+                    ['value' => 'Cloud & Desktop', 'label' => 'Acesso em qualquer lugar'],
+                    ['value' => 'AOA / Kz', 'label' => 'Adaptado a Angola'],
+                ],
+                'highlights' => [
+                    "Operação completa de {$title} dentro do SIGESC Comercial",
+                    'Sincronização imediata com Faturação Eletrónica AGT, Stock e Finanças',
+                    'Permissões por perfil de utilizador e histórico de auditoria',
+                    'Relatórios exportáveis em PDF e Excel',
+                ],
+                'screenshots' => [
+                    [
+                        'key' => 'dashboard',
+                        'src' => '/img/comercial/dashboard.png',
+                        'title' => 'Painel Executivo SIGESC Comercial',
+                        'alt' => 'Painel do SIGESC Comercial em Angola',
+                        'summary' => 'Todos os módulos ligados na mesma conta empresarial.',
+                    ],
+                ],
+                'hero_image' => '/img/comercial/dashboard.png',
+                'capabilities' => [],
+                'specs' => [
+                    "Certificação Fiscal: AGT n.º {$agt}",
+                    'Moeda & Impostos: Kwanzas (AOA), IVA 14%, Retenção 6,5%, IRT e INSS',
+                ],
+                'integrations' => [
+                    'Ligado a todos os 19 módulos do SIGESC Comercial',
+                    'Compatível com consolidação contabilística no SIGESC HUB',
+                ],
+                'faqs' => [],
+            ];
+        }
+
+        $shots = $mod['screenshots'] !== []
+            ? $mod['screenshots']
+            : [[
+                'key' => $mod['slug'],
+                'src' => $mod['image'],
+                'title' => $mod['name'],
+                'alt' => $mod['name'].' no SIGESC Comercial',
+                'summary' => $mod['description'],
+            ]];
+
+        return [
+            'slug' => $mod['slug'],
+            'name' => $mod['name'],
+            'short_name' => $mod['name'],
+            'sector' => $mod['category'],
+            'badge' => $mod['badge'],
+            'kicker' => $mod['kicker'],
+            'tagline' => $mod['description'],
+            'headline' => $mod['headline'],
+            'lead' => $mod['lead'],
+            'description' => $mod['description'],
+            'product_url' => $adminUrl,
+            'browser_host' => 'admin.sisgesc.net',
+            'agt_cert' => $agt,
+            'primary_cta' => [
+                'label' => 'Experimentar no SIGESC Comercial',
+                'href' => $gettingStarted,
+                'external' => true,
+            ],
+            'secondary_cta' => [
+                'label' => 'Ver todas as soluções',
+                'href' => '/solutions',
+                'external' => false,
+            ],
+            'theme' => [
+                'ink' => '#0b1e2d',
+                'deep' => '#072235',
+                'accent' => '#0284c7',
+                'accent_hover' => '#0369a1',
+                'accent_light' => '#7dd3fc',
+                'mist' => '#f2f7fa',
+            ],
+            'stats' => $mod['stats'],
+            'highlights' => $mod['highlights'],
+            'screenshots' => $shots,
+            'hero_image' => $shots[0]['src'] ?? $mod['image'],
+            'capabilities' => $mod['capabilities'],
+            'specs' => [
+                "Integrado no ERP SIGESC Comercial (Certificação AGT {$agt})",
+                'Partilha única de Clientes, Produtos, Armazéns e Tesouraria em Kwanzas (AOA)',
+                'Controlo granular de acessos por colaborador e filial',
+                'Disponível no navegador Web, aplicação Desktop e dispositivos móveis',
+            ],
+            'integrations' => [
+                'Comunicação direta com Faturação Eletrónica AGT e SAF-T (AO)',
+                'Sincronização com Assistente IA Copilot e WhatsApp Live Inbox',
+                'Consolidação multiempresa e contabilidade PGC no SIGESC HUB',
+            ],
+            'faqs' => $mod['faqs'],
+        ];
     }
 
     /**
@@ -1333,45 +1496,34 @@ class PublicPageContent
      */
     public function productsCatalog(): array
     {
-        $agt = config('geo.certification.number', config('sigesc.agt_certification.number', 'FE/323/AGT/2026'));
-        $clinic = (string) config('sigesc.clinic_url', 'https://clinic.sisgesc.net');
-        $hub = (string) config('sigesc.hub_url', 'https://hub.sisgesc.net');
+        $definitions = (array) config('sigesc_products.products', []);
+        $items = [];
 
-        return [
-            [
-                'key' => 'sigesc',
-                'name' => 'SIGESC',
-                'tagline' => 'Faturação e gestão de empresas',
-                'description' => 'Software principal de faturação eletrónica certificada AGT e gestão comercial para PME — PDV, stock, finanças, CRM e mais.',
-                'href' => url('/solutions'),
-                'external_url' => (string) config('sigesc.admin_url', 'https://admin.sisgesc.net'),
-                'cta' => 'Ver soluções',
-                'image' => '/img/dashboard-sigesc-angola.png',
-                'badge' => 'Produto principal · AGT '.$agt,
-            ],
-            [
-                'key' => 'hospitalar',
-                'name' => 'SIGESC Hospitalar',
-                'tagline' => 'Clínicas e hospitais',
-                'description' => 'Sistema de gestão hospitalar: recepção, agenda, triagem, consultas, laboratório, farmácia e faturação. Teste 3 dias.',
-                'href' => url('/produtos/hospitalar'),
-                'external_url' => $clinic,
-                'cta' => 'Conhecer Hospitalar',
-                'image' => \App\Support\HospitalarMedia::heroSrc() ?? '/img/produtos/hospitalar/hero.jpg',
-                'badge' => 'clinic.sisgesc.net',
-            ],
-            [
-                'key' => 'hub',
-                'name' => 'SIGESC HUB',
-                'tagline' => 'Multiempresa e contabilidade',
-                'description' => 'Um único lugar para várias empresas: crescimento consolidado e individual, mais contabilidade completa (plano de contas, diários, balancetes).',
-                'href' => url('/produtos/hub'),
-                'external_url' => $hub,
-                'cta' => 'Conhecer HUB',
-                'image' => \App\Support\HubMedia::heroSrc() ?? '/img/produtos/hub/hero.jpg',
-                'badge' => 'hub.sisgesc.net',
-            ],
-        ];
+        foreach ($definitions as $slug => $def) {
+            $mediaClass = $def['media_class'] ?? null;
+            $hero = (is_string($mediaClass) && class_exists($mediaClass) && method_exists($mediaClass, 'heroSrc'))
+                ? $mediaClass::heroSrc()
+                : null;
+            $externalUrl = (string) config($def['url_config_key'] ?? '', $def['default_url'] ?? 'https://sisgesc.net');
+
+            $items[] = [
+                'key' => $slug,
+                'slug' => $slug,
+                'name' => $def['name'] ?? $slug,
+                'short_name' => $def['short_name'] ?? ($def['name'] ?? $slug),
+                'sector' => $def['sector'] ?? 'Empresas em Angola',
+                'tagline' => $def['tagline'] ?? '',
+                'description' => $def['description'] ?? '',
+                'href' => url('/produtos/'.$slug),
+                'external_url' => $externalUrl,
+                'cta' => 'Conhecer '.($def['short_name'] ?? $def['name'] ?? ''),
+                'image' => $hero ?? '/img/comercial/dashboard.png',
+                'badge' => $def['badge'] ?? 'Ecossistema SIGESC',
+                'highlights' => array_slice((array) ($def['highlights'] ?? []), 0, 4),
+            ];
+        }
+
+        return $items;
     }
 
     /**
@@ -1382,248 +1534,138 @@ class PublicPageContent
         $catalog = $this->productsCatalog();
 
         return [
-            'kicker' => 'Ecossistema SIGESC · Outros produtos',
-            'headline' => 'Além da faturação: Hospitalar e HUB',
-            'lead' => 'O SIGESC é o software principal de faturação e gestão de empresas. No mesmo ecossistema existem o SIGESC Hospitalar (clínicas e hospitais) e o SIGESC HUB (multiempresa e contabilidade).',
+            'kicker' => 'Ecossistema SIGESC Angola · 8 Produtos Integrados',
+            'headline' => 'Uma família completa de software empresarial, sectorial e fiscal em Angola',
+            'lead' => 'Do ERP SIGESC Comercial certificado pela AGT (FE/323/AGT/2026) às soluções especializadas para Hospitais e Clínicas, Medicina Dentária, Escolas, Hotelaria, Validação Antifraude de Pagamentos, API para Developers e Contabilidade Multiempresa HUB.',
             'sections' => [
                 [
-                    'heading' => 'Produtos disponíveis',
-                    'items' => collect($catalog)->map(fn ($p) => $p['name'].' — '.$p['tagline'].': '.$p['description'])->all(),
+                    'heading' => 'Produtos do Ecossistema SIGESC',
+                    'items' => collect($catalog)->map(fn ($p) => $p['name'].' ('.$p['sector'].') — '.$p['description'])->all(),
                 ],
                 [
-                    'heading' => 'Onde aceder',
+                    'heading' => 'Integração nativa entre áreas',
                     'items' => [
-                        'SIGESC (painel): admin.sisgesc.net',
-                        'SIGESC Hospitalar: clinic.sisgesc.net',
-                        'SIGESC HUB: hub.sisgesc.net',
+                        'Núcleo fiscal comum certificado pela AGT (FE/323/AGT/2026) em Kwanzas (AOA)',
+                        'Validação OCR e antifraude de comprovativos bancários via SIGESC Pagamento Inteligente',
+                        'Consolidação financeira e contabilidade PGC Angola para grupos empresariais no SIGESC HUB',
+                        'API REST moderna para equipas de engenharia e software houses em SIGESC para Developers',
                     ],
                 ],
             ],
-            'links' => [
-                ['href' => url('/produtos/hospitalar'), 'label' => 'SIGESC Hospitalar', 'description' => 'Clínicas e hospitais'],
-                ['href' => url('/produtos/hub'), 'label' => 'SIGESC HUB', 'description' => 'Multiempresa e contabilidade'],
-                ['href' => url('/solutions'), 'label' => 'Módulos SIGESC', 'description' => 'Faturação e gestão'],
-                ['href' => url('/contact'), 'label' => 'Contacto', 'description' => 'Falar com a equipa'],
-            ],
+            'links' => collect($catalog)->map(fn ($p) => [
+                'href' => $p['href'],
+                'label' => $p['name'],
+                'description' => $p['tagline'],
+            ])->all(),
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function hospitalar(): array
+    public function ecosystemProduct(string $slug): array
     {
-        $clinic = (string) config('sigesc.clinic_url', 'https://clinic.sisgesc.net');
-        $media = \App\Support\HospitalarMedia::all();
+        $def = config("sigesc_products.products.{$slug}");
+        abort_if(! is_array($def), 404);
 
-        return [
-            'kicker' => 'SIGESC Hospitalar · Clínicas e hospitais',
-            'headline' => 'O hospital organizado num só sítio',
-            'lead' => 'Software de gestão hospitalar para clínicas e hospitais: recepção, agenda, triagem, consultas, laboratório, farmácia e faturação. Teste 3 dias em clinic.sisgesc.net.',
-            'sections' => [
-                [
-                    'heading' => 'O que é o SIGESC Hospitalar',
-                    'body' => 'É o caderno inteligente da clínica: sabe quem chegou, a que horas marca a consulta, o que o médico anotou e quanto se pagou.',
-                    'items' => [
-                        'Recepção e gestão de pacientes',
-                        'Agenda e marcação de consultas',
-                        'Triagem e consulta clínica',
-                        'Laboratório e farmácia',
-                        'Faturação e relatórios',
-                        'Teste grátis de 3 dias',
-                    ],
-                ],
-                [
-                    'heading' => 'Imagens e cenários',
-                    'items' => collect($media)->map(fn ($s) => $s['title'].' — '.$s['summary'])->all(),
-                ],
-                [
-                    'heading' => 'Perguntas frequentes',
-                    'faqs' => [
-                        [
-                            'question' => 'Onde aceder?',
-                            'answer' => 'Em '.$clinic.'.',
-                        ],
-                        [
-                            'question' => 'Serve para clínicas pequenas?',
-                            'answer' => 'Sim. O fluxo essencial (pacientes, agenda, faturação) serve unidades pequenas e hospitais maiores.',
-                        ],
-                    ],
-                ],
-            ],
-            'links' => [
-                ['href' => $clinic, 'label' => 'Abrir clinic.sisgesc.net', 'description' => 'Produto Hospitalar'],
-                ['href' => url('/produtos/hospitalar'), 'label' => 'Página Hospitalar', 'description' => 'Apresentação no site'],
-                ['href' => url('/produtos'), 'label' => 'Todos os produtos', 'description' => 'Ecossistema SIGESC'],
-                ['href' => url('/contact'), 'label' => 'Pedir informação', 'description' => 'Falar com a equipa'],
-            ],
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function hospitalarProduct(): array
-    {
-        $clinic = (string) config('sigesc.clinic_url', 'https://clinic.sisgesc.net');
-
-        return [
-            'name' => 'SIGESC Hospitalar',
-            'slug' => 'hospitalar',
-            'product_url' => $clinic,
-            'register_url' => rtrim($clinic, '/').'/register',
-            'headline' => 'O hospital organizado num só sítio',
-            'lead' => 'Recepção, agenda, triagem, consultas, laboratório, farmácia e faturação — o sistema que liga todas as salas da clínica ou hospital.',
-            'description' => 'SIGESC Hospitalar: software de gestão hospitalar para clínicas e hospitais. Teste 3 dias em clinic.sisgesc.net.',
-            'highlights' => [
-                'Recepção e lista de pacientes com histórico',
-                'Agenda médica por médico e especialidade',
-                'Triagem, urgência e consulta clínica',
-                'Laboratório: pedidos e resultados',
-                'Farmácia e dispensa de medicamentos',
-                'Faturação hospitalar e relatórios',
-                'Perfis e permissões por papel (recepção, médico, enfermagem…)',
-                'Teste grátis de 3 dias',
-            ],
-            'screenshots' => \App\Support\HospitalarMedia::all(),
-            'hero_image' => \App\Support\HospitalarMedia::heroSrc(),
-            'capabilities' => [
-                [
-                    'key' => 'recepcao',
-                    'title' => 'Recepção e pacientes',
-                    'body' => 'Registe quem chegou, organize a fila e mantenha alergias e histórico de cada pessoa.',
-                ],
-                [
-                    'key' => 'agenda',
-                    'title' => 'Agenda e marcações',
-                    'body' => 'O calendário do hospital: dia, hora, paciente e médico — sem papéis perdidos.',
-                ],
-                [
-                    'key' => 'triagem',
-                    'title' => 'Triagem e consulta',
-                    'body' => 'Enfermagem mede sinais vitais; o médico regista diagnóstico, plano e pedidos.',
-                ],
-                [
-                    'key' => 'laboratorio',
-                    'title' => 'Laboratório e farmácia',
-                    'body' => 'Análises pedidas pelo médico, resultados e entrega de medicamentos no mesmo sistema.',
-                ],
-                [
-                    'key' => 'faturacao',
-                    'title' => 'Faturação e relatórios',
-                    'body' => 'Registe pagamentos e veja quantos pacientes vieram e como correu a semana.',
-                ],
-            ],
-            'integrations' => [
-                'Produto oficial em clinic.sisgesc.net',
-                'Parte do ecossistema SIGESC (faturação, HUB, Marketplace)',
-                'Feito para clínicas e hospitais em Angola e na lusofonia',
-                'Fluxo: chegada → triagem → consulta → exames/farmácia → fatura',
-            ],
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function hub(): array
-    {
-        $hub = (string) config('sigesc.hub_url', 'https://hub.sisgesc.net');
-        $media = \App\Support\HubMedia::all();
-
-        return [
-            'kicker' => 'SIGESC HUB · Multiempresa e contabilidade',
-            'headline' => 'Várias empresas, um único painel — com contabilidade',
-            'lead' => 'Evite entrar em cada conta individualmente. O SIGESC HUB consolida o crescimento de todas as empresas e inclui sistema completo de contabilidade em hub.sisgesc.net.',
-            'sections' => [
-                [
-                    'heading' => 'Multiempresa',
-                    'items' => [
-                        'Vista consolidada do grupo',
-                        'Vista individual por empresa',
-                        'Vendas, clientes, produtos, inventário e RH sincronizados do SIGESC',
-                        'Ideal para gabinetes e grupos empresariais',
-                    ],
-                ],
-                [
-                    'heading' => 'Contabilidade',
-                    'items' => [
-                        'Plano de contas por empresa',
-                        'Diários e lançamentos',
-                        'Razão e balancetes',
-                        'Reconciliação e relatórios',
-                    ],
-                ],
-                [
-                    'heading' => 'Imagens',
-                    'items' => collect($media)->map(fn ($s) => $s['title'].' — '.$s['summary'])->all(),
-                ],
-            ],
-            'links' => [
-                ['href' => $hub, 'label' => 'Abrir hub.sisgesc.net', 'description' => 'Produto HUB'],
-                ['href' => url('/produtos/hub'), 'label' => 'Página HUB', 'description' => 'Apresentação no site'],
-                ['href' => url('/produtos'), 'label' => 'Todos os produtos', 'description' => 'Ecossistema SIGESC'],
-                ['href' => url('/contact'), 'label' => 'Pedir informação', 'description' => 'Falar com a equipa'],
-            ],
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function hubProduct(): array
-    {
-        $hub = (string) config('sigesc.hub_url', 'https://hub.sisgesc.net');
+        $mediaClass = $def['media_class'] ?? null;
+        $screenshots = (is_string($mediaClass) && class_exists($mediaClass) && method_exists($mediaClass, 'all'))
+            ? $mediaClass::all()
+            : [];
+        $hero = (is_string($mediaClass) && class_exists($mediaClass) && method_exists($mediaClass, 'heroSrc'))
+            ? $mediaClass::heroSrc()
+            : ($screenshots[0]['src'] ?? null);
+        $productUrl = (string) config($def['url_config_key'] ?? '', $def['default_url'] ?? 'https://sisgesc.net');
         $agt = config('geo.certification.number', config('sigesc.agt_certification.number', 'FE/323/AGT/2026'));
 
         return [
-            'name' => 'SIGESC HUB',
-            'slug' => 'hub',
-            'product_url' => $hub,
+            'slug' => $slug,
+            'name' => $def['name'],
+            'short_name' => $def['short_name'] ?? $def['name'],
+            'sector' => $def['sector'] ?? '',
+            'badge' => $def['badge'] ?? '',
+            'kicker' => $def['kicker'] ?? $def['name'],
+            'tagline' => $def['tagline'] ?? '',
+            'headline' => $def['headline'],
+            'lead' => $def['lead'],
+            'description' => $def['description'],
+            'product_url' => $productUrl,
+            'register_url' => rtrim($productUrl, '/').'/register',
+            'browser_host' => $def['browser_host'] ?? parse_url($productUrl, PHP_URL_HOST) ?: 'sisgesc.net',
             'agt_cert' => $agt,
-            'headline' => 'Várias empresas num só lugar — com contabilidade',
-            'lead' => 'Consolide vendas, clientes, produtos, inventário e RH de todas as suas empresas SIGESC. Veja o crescimento em conjunto ou empresa a empresa — e faça a contabilidade no mesmo produto.',
-            'description' => 'SIGESC HUB: plataforma multiempresa e contabilidade do ecossistema SIGESC em hub.sisgesc.net.',
-            'highlights' => [
-                'Um login para gerir várias empresas',
-                'Crescimento consolidado e vista individual',
-                'Sincronização segura com a API SIGESC',
-                'Vendas, clientes, produtos, inventário e RH',
-                'Plano de contas, diários e lançamentos',
-                'Razão, balancetes e reconciliação',
-                'Exports CSV / Excel / PDF',
-                'Ideal para gabinetes de contabilidade e grupos',
-            ],
-            'screenshots' => \App\Support\HubMedia::all(),
-            'hero_image' => \App\Support\HubMedia::heroSrc(),
-            'capabilities' => [
-                [
-                    'key' => 'dashboard',
-                    'title' => 'Painel multiempresa',
-                    'body' => 'Entre uma vez e veja todas as empresas — sem mudar de conta a cada operação.',
-                ],
-                [
-                    'key' => 'vendas',
-                    'title' => 'Crescimento do grupo',
-                    'body' => 'Acompanhe vendas e volumes em conjunto ou filtre por empresa.',
-                ],
-                [
-                    'key' => 'clientes',
-                    'title' => 'Clientes e operação',
-                    'body' => 'Clientes, produtos e inventário sincronizados a partir do SIGESC.',
-                ],
-                [
-                    'key' => 'contabilidade',
-                    'title' => 'Contabilidade completa',
-                    'body' => 'Plano de contas, diários, lançamentos, razão, balancete e reconciliação — o que um sistema de contabilidade precisa.',
-                ],
-            ],
-            'integrations' => [
-                'Produto oficial em hub.sisgesc.net',
-                'Liga-se ao SIGESC com faturação eletrónica AGT ('.$agt.')',
-                'Complementa o SIGESC Hospitalar e o Marketplace',
-                'Feito para quem gere várias empresas ou contas em Angola',
-            ],
+            'primary_cta' => $def['primary_cta'] ?? ['label' => 'Experimentar agora', 'href' => $productUrl, 'external' => true],
+            'secondary_cta' => $def['secondary_cta'] ?? ['label' => 'Falar com a equipa', 'href' => '/contact', 'external' => false],
+            'theme' => $def['theme'] ?? [],
+            'stats' => $def['stats'] ?? [],
+            'highlights' => $def['highlights'] ?? [],
+            'screenshots' => $screenshots,
+            'hero_image' => $hero,
+            'capabilities' => $def['capabilities'] ?? [],
+            'specs' => $def['specs'] ?? [],
+            'integrations' => $def['integrations'] ?? [],
+            'faqs' => $def['faqs'] ?? [],
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function ecosystemProductPrerender(string $slug): array
+    {
+        $product = $this->ecosystemProduct($slug);
+
+        return [
+            'kicker' => $product['kicker'],
+            'headline' => $product['headline'],
+            'lead' => $product['lead'],
+            'sections' => [
+                [
+                    'heading' => 'Principais funcionalidades de '.$product['name'],
+                    'items' => $product['highlights'],
+                ],
+                [
+                    'heading' => 'Especificações e conformidade',
+                    'items' => array_merge($product['specs'], $product['integrations']),
+                ],
+                [
+                    'heading' => 'Ecrãs reais da plataforma',
+                    'items' => collect($product['screenshots'])->map(fn ($s) => $s['title'].' — '.$s['summary'])->all(),
+                ],
+                [
+                    'heading' => 'Perguntas frequentes',
+                    'faqs' => $product['faqs'],
+                ],
+            ],
+            'links' => collect($this->productsCatalog())
+                ->reject(fn ($p) => $p['slug'] === $slug)
+                ->take(6)
+                ->map(fn ($p) => [
+                    'href' => $p['href'],
+                    'label' => $p['name'],
+                    'description' => $p['tagline'],
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    public function hospitalar(): array
+    {
+        return $this->ecosystemProductPrerender('hospitalar');
+    }
+
+    public function hospitalarProduct(): array
+    {
+        return $this->ecosystemProduct('hospitalar');
+    }
+
+    public function hub(): array
+    {
+        return $this->ecosystemProductPrerender('hub');
+    }
+
+    public function hubProduct(): array
+    {
+        return $this->ecosystemProduct('hub');
     }
 }
