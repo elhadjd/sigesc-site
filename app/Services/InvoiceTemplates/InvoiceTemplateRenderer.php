@@ -44,13 +44,30 @@ class InvoiceTemplateRenderer
             ? '<div class="badge">'.e($sample['badge']).'</div>'
             : '';
 
+        $slug = e((string) ($template['slug'] ?? ''));
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
+        $canonical = e($base.'/modelos-de-fatura/'.$slug);
+        $description = e((string) ($template['description'] ?? ($template['title'].' — Modelo gratuito de factura editável para empresas em Angola (SIGESC).')));
+
         return <<<HTML
 <!DOCTYPE html>
 <html lang="pt-AO">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{$title} — Modelo gratuito SIGESC</title>
+<title>{$title} — Modelo gratuito SIGESC Angola</title>
+<meta name="description" content="{$description}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="{$canonical}">
+<link rel="alternate" hreflang="pt-AO" href="{$canonical}">
+<link rel="alternate" hreflang="pt" href="{$canonical}">
+<link rel="alternate" hreflang="x-default" href="{$canonical}">
+<meta property="og:site_name" content="SIGESC">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_AO">
+<meta property="og:title" content="{$title} — Modelo gratuito SIGESC Angola">
+<meta property="og:description" content="{$description}">
+<meta property="og:url" content="{$canonical}">
 <style>
   :root {
     --ink: {$theme['ink']};

@@ -20,6 +20,11 @@ class PasswordResetLinkController extends Controller
         return Inertia::render('Auth/ForgotPassword', [
             'local'=>request()->getLocale(),
             'status' => session('status'),
+            'seo' => [
+                'title' => 'Recuperar Palavra-passe | SIGESC',
+                'description' => 'Recuperação de acesso SIGESC.',
+                'robots' => 'noindex,nofollow',
+            ],
         ]);
     }
 

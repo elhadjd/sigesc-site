@@ -579,8 +579,20 @@ const BlogSidebar = ({ recentPosts, trendingPosts, categories, onCategorySelect 
     );
 };
 
+const buildBlogPageHref = (page: number): string => (page <= 1 ? '/blog/posts' : `/blog/posts?page=${page}`);
+
 // Componente de Paginação
-const Pagination = ({ currentPage, totalPages, onPageChange, isLoading }) => {
+const Pagination = ({
+    currentPage,
+    totalPages,
+    onPageChange,
+    isLoading,
+}: {
+    currentPage: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+    isLoading: boolean;
+}) => {
     const pages = useMemo(() => {
         const pagesArray = [];
         const maxVisiblePages = 5;
@@ -601,70 +613,97 @@ const Pagination = ({ currentPage, totalPages, onPageChange, isLoading }) => {
 
     if (totalPages <= 1) return null;
 
+    const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, targetPage: number) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+            return;
+        }
+        e.preventDefault();
+        if (!isLoading && targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
+            onPageChange(targetPage);
+        }
+    };
+
     return (
-        <div className="flex justify-center items-center gap-2 mt-12">
-            <button
-                onClick={() => onPageChange(currentPage - 1)}
-                disabled={currentPage === 1 || isLoading}
-                className="p-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
-            >
-                <FiArrowLeft className="w-5 h-5" />
-            </button>
+        <nav aria-label="Paginação do Blog" className="flex justify-center items-center gap-2 mt-12">
+            {currentPage > 1 ? (
+                <a
+                    href={buildBlogPageHref(currentPage - 1)}
+                    rel="prev"
+                    onClick={(e) => handleAnchorClick(e, currentPage - 1)}
+                    aria-label="Página anterior"
+                    className={`p-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
+                >
+                    <FiArrowLeft className="w-5 h-5" />
+                </a>
+            ) : (
+                <span className="p-2 rounded-lg border border-gray-300 opacity-50 cursor-not-allowed">
+                    <FiArrowLeft className="w-5 h-5" />
+                </span>
+            )}
 
             {pages[0] > 1 && (
                 <>
-                    <button
-                        onClick={() => onPageChange(1)}
-                        disabled={isLoading}
-                        className="px-3 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                    <a
+                        href={buildBlogPageHref(1)}
+                        onClick={(e) => handleAnchorClick(e, 1)}
+                        className={`px-3 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
                     >
                         1
-                    </button>
+                    </a>
                     {pages[0] > 2 && <span className="px-2">...</span>}
                 </>
             )}
 
             {pages.map((page) => (
-                <button
+                <a
                     key={page}
-                    onClick={() => onPageChange(page)}
-                    disabled={isLoading}
-                    className={`px-3 py-2 rounded-lg border transition-colors disabled:opacity-50 ${currentPage === page
+                    href={buildBlogPageHref(page)}
+                    aria-current={currentPage === page ? 'page' : undefined}
+                    onClick={(e) => handleAnchorClick(e, page)}
+                    className={`px-3 py-2 rounded-lg border transition-colors ${isLoading ? 'pointer-events-none opacity-50' : ''} ${currentPage === page
                         ? 'bg-blue-500 text-white border-blue-500'
                         : 'border-gray-300 hover:bg-gray-50'
                         }`}
                 >
                     {page}
-                </button>
+                </a>
             ))}
 
             {pages[pages.length - 1] < totalPages && (
                 <>
                     {pages[pages.length - 1] < totalPages - 1 && <span className="px-2">...</span>}
-                    <button
-                        onClick={() => onPageChange(totalPages)}
-                        disabled={isLoading}
-                        className="px-3 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                    <a
+                        href={buildBlogPageHref(totalPages)}
+                        onClick={(e) => handleAnchorClick(e, totalPages)}
+                        className={`px-3 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
                     >
                         {totalPages}
-                    </button>
+                    </a>
                 </>
             )}
 
-            <button
-                onClick={() => onPageChange(currentPage + 1)}
-                disabled={currentPage === totalPages || isLoading}
-                className="p-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
-            >
-                <FiNextArrow className="w-5 h-5" />
-            </button>
+            {currentPage < totalPages ? (
+                <a
+                    href={buildBlogPageHref(currentPage + 1)}
+                    rel="next"
+                    onClick={(e) => handleAnchorClick(e, currentPage + 1)}
+                    aria-label="Próxima página"
+                    className={`p-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors ${isLoading ? 'pointer-events-none opacity-50' : ''}`}
+                >
+                    <FiNextArrow className="w-5 h-5" />
+                </a>
+            ) : (
+                <span className="p-2 rounded-lg border border-gray-300 opacity-50 cursor-not-allowed">
+                    <FiNextArrow className="w-5 h-5" />
+                </span>
+            )}
 
             {isLoading && (
                 <div className="ml-4">
                     <FiLoader className="w-5 h-5 animate-spin text-blue-500" />
                 </div>
             )}
-        </div>
+        </nav>
     );
 };
 
@@ -678,14 +717,63 @@ export default function BlogPage({ auth, local, posts: initialPosts, categories,
     const [currentPage, setCurrentPage] = useState(initialPagination?.current_page || 1);
     const [pagination, setPagination] = useState(initialPagination);
 
+    const hasActiveFilters = (activeCategory && activeCategory !== 'all')
+        || Boolean(searchTerm && searchTerm.trim() !== '')
+        || (sortBy && sortBy !== 'newest');
+
+    const dynamicSeo = useMemo<SeoPayload | undefined>(() => {
+        if (!seo) return undefined;
+        const baseBlogUrl = (seo.canonical || 'https://sisgesc.net/blog/posts').split('?')[0];
+        if (hasActiveFilters) {
+            return {
+                ...seo,
+                robots: 'noindex,follow',
+                canonical: baseBlogUrl,
+                pagination_links: [],
+            };
+        }
+        const total = Math.max(1, pagination?.last_page || 1);
+        const pageNum = Math.max(1, currentPage || 1);
+        const canonical = pageNum > 1 ? `${baseBlogUrl}?page=${pageNum}` : baseBlogUrl;
+        const paginationLinks: Array<{ rel: string; href: string }> = [];
+        if (pageNum > 1) {
+            paginationLinks.push({
+                rel: 'prev',
+                href: pageNum === 2 ? baseBlogUrl : `${baseBlogUrl}?page=${pageNum - 1}`,
+            });
+        }
+        if (pageNum < total) {
+            paginationLinks.push({
+                rel: 'next',
+                href: `${baseBlogUrl}?page=${pageNum + 1}`,
+            });
+        }
+
+        return {
+            ...seo,
+            canonical,
+            robots: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
+            title: pageNum > 1
+                ? `Blog SIGESC — Página ${pageNum} | Faturação Eletrónica AGT e Gestão Comercial em Angola`
+                : 'Blog SIGESC | Faturação Eletrónica AGT e Gestão Comercial em Angola',
+            description: pageNum > 1
+                ? `Página ${pageNum} de ${total} do Blog SIGESC — Artigos sobre faturação eletrónica AGT, compliance fiscal e software de gestão comercial para empresas em Angola.`
+                : 'Artigos semanais sobre faturação eletrónica AGT, compliance fiscal e software de gestão comercial para empresas em Angola.',
+            pagination_links: paginationLinks,
+        };
+    }, [seo, hasActiveFilters, currentPage, pagination?.last_page]);
+
     const loadPosts = async (page = 1, filters: { category?: string; search?: string; sort?: string } = {}) => {
         setIsLoading(true);
         try {
+            const nextCategory = filters.category ?? activeCategory;
+            const nextSearch = filters.search ?? searchTerm;
+            const nextSort = filters.sort ?? sortBy;
             const params = new URLSearchParams({
                 page: page.toString(),
-                category: filters.category || activeCategory,
-                search: filters.search || searchTerm,
-                sort: filters.sort || sortBy
+                category: nextCategory,
+                search: nextSearch,
+                sort: nextSort
             });
 
             // Separate URL from the Inertia page (/blog/posts) to avoid SW/browser cache collisions.
@@ -700,7 +788,20 @@ export default function BlogPage({ auth, local, posts: initialPosts, categories,
 
             setPosts(data.posts);
             setPagination(data.pagination);
-            setCurrentPage(data.pagination.current_page);
+            const resolvedPage = data.pagination.current_page || page;
+            setCurrentPage(resolvedPage);
+
+            if (typeof window !== 'undefined') {
+                const filtered = (nextCategory && nextCategory !== 'all')
+                    || Boolean(nextSearch && nextSearch.trim() !== '')
+                    || (nextSort && nextSort !== 'newest');
+                if (!filtered) {
+                    const nextUrl = buildBlogPageHref(resolvedPage);
+                    if (window.location.pathname + window.location.search !== nextUrl) {
+                        window.history.pushState({}, '', nextUrl);
+                    }
+                }
+            }
         } catch (error) {
             console.error('Erro ao carregar posts:', error);
         } finally {
@@ -725,7 +826,7 @@ export default function BlogPage({ auth, local, posts: initialPosts, categories,
         <UserLoggedProvider>
             <FormStateProvider>
                 <SeoHead
-                    seo={seo}
+                    seo={dynamicSeo}
                     fallbackTitle="Blog SIGESC | Artigos sobre Gestão Empresarial e Tecnologia"
                     fallbackDescription="Blog oficial SIGESC com artigos exclusivos sobre gestão empresarial, produtividade, finanças e tecnologia. Aprenda com especialistas e transforme seu negócio."
                 />

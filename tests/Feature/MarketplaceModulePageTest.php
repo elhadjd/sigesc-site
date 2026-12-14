@@ -26,7 +26,7 @@ class MarketplaceModulePageTest extends TestCase
         $shots = \App\Support\MarketplaceMedia::all();
 
         $this->assertNotEmpty($shots);
-        $this->assertSame('/img/comercial/marketplace.png', \App\Support\MarketplaceMedia::heroSrc());
+        $this->assertSame('/img/comercial/marketplace-sigesc-vitrine-empresas-produtos-angola.png', \App\Support\MarketplaceMedia::heroSrc());
     }
 
     public function test_seo_builder_for_marketplace_has_faq_and_software_schema(): void

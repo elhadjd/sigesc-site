@@ -28,7 +28,7 @@ class PublicPageContent
                 'lead' => $module['lead'] ?? $module['description'],
                 'description' => $module['description'],
                 'keywords' => $module['keywords'] ?? null,
-                'image' => $module['image'] ?? '/img/comercial/dashboard.png',
+                'image' => $module['image'] ?? '/img/comercial/software-faturacao-gestao-comercial-sigesc-painel-angola.png',
                 'stats' => $module['stats'] ?? [],
                 'highlights' => $module['highlights'] ?? [],
                 'screenshots' => $module['screenshots'] ?? [],
@@ -109,13 +109,13 @@ class PublicPageContent
                 'screenshots' => [
                     [
                         'key' => 'dashboard',
-                        'src' => '/img/comercial/dashboard.png',
+                        'src' => '/img/comercial/software-faturacao-gestao-comercial-sigesc-painel-angola.png',
                         'title' => 'Painel Executivo SIGESC Comercial',
                         'alt' => 'Painel do SIGESC Comercial em Angola',
                         'summary' => 'Todos os módulos ligados na mesma conta empresarial.',
                     ],
                 ],
-                'hero_image' => '/img/comercial/dashboard.png',
+                'hero_image' => '/img/comercial/software-faturacao-gestao-comercial-sigesc-painel-angola.png',
                 'capabilities' => [],
                 'specs' => [
                     "Certificação Fiscal: AGT n.º {$agt}",
@@ -464,24 +464,30 @@ class PublicPageContent
      * @param  Collection<int, Post>|iterable<int, Post|array<string, mixed>>  $posts
      * @return array<string, mixed>
      */
-    public function blogIndex(iterable $posts = [], array $categories = []): array
+    public function blogIndex(iterable $posts = [], array $categories = [], int $currentPage = 1, int $lastPage = 1): array
     {
-        $postLinks = collect($posts)->take(12)->map(function ($post) {
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
+        $postLinks = collect($posts)->take(12)->map(function ($post) use ($base) {
             $slug = is_array($post) ? ($post['slug'] ?? '') : $post->slug;
             $title = is_array($post) ? ($post['title'] ?? '') : $post->title;
             $excerpt = is_array($post) ? ($post['excerpt'] ?? '') : $post->excerpt;
             $category = is_array($post) ? ($post['category'] ?? '') : $post->category;
 
             return [
-                'href' => url('/blog/posts/'.$slug),
+                'href' => $base.'/blog/posts/'.$slug,
                 'label' => $title,
                 'description' => trim(($category ? $category.' — ' : '').(string) $excerpt),
             ];
         })->all();
 
+        $pageSuffix = $currentPage > 1 ? " — Página {$currentPage}" : '';
+        $kicker = $currentPage > 1
+            ? "Blog SIGESC Angola · Página {$currentPage} de ".max($currentPage, $lastPage)
+            : 'Blog SIGESC Angola';
+
         return [
-            'kicker' => 'Blog SIGESC Angola',
-            'headline' => 'Blog: faturação eletrónica AGT, IVA, IRT e gestão comercial',
+            'kicker' => $kicker,
+            'headline' => 'Blog: faturação eletrónica AGT, IVA, IRT e gestão comercial'.$pageSuffix,
             'lead' => 'Artigos práticos para empresários e gestores em Angola: obrigações AGT, impostos (IVA, IRT, Imposto Industrial), software de gestão, PDV, stock, empreendedorismo e compliance. Conteúdo atualizado para PME que usam ou avaliam o SIGESC.',
             'sections' => [
                 [
@@ -1517,7 +1523,7 @@ class PublicPageContent
                 'href' => url('/produtos/'.$slug),
                 'external_url' => $externalUrl,
                 'cta' => 'Conhecer '.($def['short_name'] ?? $def['name'] ?? ''),
-                'image' => $hero ?? '/img/comercial/dashboard.png',
+                'image' => $hero ?? '/img/comercial/software-faturacao-gestao-comercial-sigesc-painel-angola.png',
                 'badge' => $def['badge'] ?? 'Ecossistema SIGESC',
                 'highlights' => array_slice((array) ($def['highlights'] ?? []), 0, 4),
             ];

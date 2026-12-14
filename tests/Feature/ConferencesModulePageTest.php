@@ -26,7 +26,7 @@ class ConferencesModulePageTest extends TestCase
         $shots = \App\Support\ConferenceMedia::all();
 
         $this->assertNotEmpty($shots);
-        $this->assertSame('/img/comercial/conferencia-sala.png', \App\Support\ConferenceMedia::heroSrc());
+        $this->assertSame('/img/comercial/sistema-telefonia-cloud-voip-central-chamadas-comercial-sigesc.png', \App\Support\ConferenceMedia::heroSrc());
     }
 
     public function test_seo_builder_for_conferences_has_faq_and_software_schema(): void
@@ -44,11 +44,10 @@ class ConferencesModulePageTest extends TestCase
 
     public function test_alias_routes_resolve_to_conferences_page(): void
     {
-        foreach (['/modules/conferencias', '/modules/chamadas'] as $path) {
-            $this->get($path)->assertOk()->assertInertia(fn ($page) => $page
-                ->component('modules/sigesc-modules')
-                ->where('module.slug', 'chamadas-e-conferencias')
-            );
+        foreach (['/modules/conferencias', '/modules/chamadas', '/modules/telefonia'] as $path) {
+            $this->get($path)
+                ->assertRedirect('/modules/chamadas-e-conferencias')
+                ->assertStatus(301);
         }
     }
 }

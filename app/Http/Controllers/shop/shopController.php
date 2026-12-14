@@ -15,7 +15,13 @@ class shopController extends Controller
 
     public function index(Request $request, $page = null)
     {
-        abort_unless($page === null || $page === 'index', 404);
+        if ($page === 'index') {
+            $qs = $request->getQueryString();
+
+            return redirect('/shop'.($qs ? '?'.$qs : ''), 301);
+        }
+
+        abort_unless($page === null, 404);
 
         $seo = $this->seo->forShop(null);
         $prerender = [

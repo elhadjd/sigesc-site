@@ -27,11 +27,14 @@
         </section>
     @endforeach
 
+    @php
+        $siteBase = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
+    @endphp
     <h2 style="margin-top:2.5rem;">Artigos publicados</h2>
     <ul class="card-list">
         @forelse ($posts as $post)
             <li>
-                <a href="{{ route('blog.posts.show', $post->slug) }}">
+                <a href="{{ $siteBase }}/blog/posts/{{ $post->slug }}">
                     <p class="kicker">{{ $post->category }} · {{ optional($post->publish_date)->format('d/m/Y') }}</p>
                     <h2>{{ $post->title }}</h2>
                     <p>{{ $post->excerpt }}</p>
@@ -46,7 +49,7 @@
         <p class="meta" style="margin-top:1.5rem;">
             Categorias:
             @foreach ($categories as $category)
-                <a href="{{ route('blog.posts', ['category' => $category]) }}">{{ $category }}</a>@if (!$loop->last), @endif
+                <a href="{{ $siteBase }}/blog/posts?category={{ urlencode($category) }}" rel="nofollow">{{ $category }}</a>@if (!$loop->last), @endif
             @endforeach
         </p>
     @endif
@@ -54,14 +57,14 @@
     @if (($pagination['last_page'] ?? 1) > 1)
         <nav aria-label="Paginação" style="margin-top:2rem;font-family:'Segoe UI',sans-serif;">
             @for ($pageNum = 1; $pageNum <= $pagination['last_page']; $pageNum++)
-                <a href="{{ route('blog.posts', ['page' => $pageNum]) }}" style="margin-right:.75rem;">{{ $pageNum }}</a>
+                <a href="{{ $pageNum === 1 ? $siteBase.'/blog/posts' : $siteBase.'/blog/posts?page='.$pageNum }}" style="margin-right:.75rem;">{{ $pageNum }}</a>
             @endfor
         </nav>
     @endif
 
     <ul class="card-list" style="margin-top:2rem;">
-        <li><a href="{{ url('/calculadoras') }}"><h2>Calculadoras fiscais</h2><p>IRT 2026, IVA, Imposto Industrial</p></a></li>
-        <li><a href="{{ url('/pergunte-ao-especialista') }}"><h2>Pergunte ao Especialista</h2><p>Dúvidas com pesquisa de fontes</p></a></li>
-        <li><a href="{{ url('/solutions') }}"><h2>Soluções SIGESC</h2><p>Módulos PDV, stock e faturação</p></a></li>
+        <li><a href="{{ $siteBase }}/calculadoras"><h2>Calculadoras fiscais</h2><p>IRT 2026, IVA, Imposto Industrial</p></a></li>
+        <li><a href="{{ $siteBase }}/pergunte-ao-especialista"><h2>Pergunte ao Especialista</h2><p>Dúvidas com pesquisa de fontes</p></a></li>
+        <li><a href="{{ $siteBase }}/solutions"><h2>Soluções SIGESC</h2><p>Módulos PDV, stock e faturação</p></a></li>
     </ul>
 @endsection

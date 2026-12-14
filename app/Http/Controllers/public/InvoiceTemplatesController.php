@@ -48,7 +48,7 @@ class InvoiceTemplatesController extends Controller
         abort_unless($template, 404);
 
         $path = $this->filePath($slug);
-        if (! File::exists($path)) {
+        if (! File::exists($path) || ! str_contains(File::get($path), '<link rel="canonical"')) {
             File::ensureDirectoryExists(dirname($path));
             File::put($path, $this->renderer->render($template));
         }
@@ -56,6 +56,7 @@ class InvoiceTemplatesController extends Controller
         return response(File::get($path), 200, [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'public, max-age=3600',
+            'X-Robots-Tag' => 'index, follow',
         ]);
     }
 
@@ -65,7 +66,7 @@ class InvoiceTemplatesController extends Controller
         abort_unless($template, 404);
 
         $path = $this->filePath($slug);
-        if (! File::exists($path)) {
+        if (! File::exists($path) || ! str_contains(File::get($path), '<link rel="canonical"')) {
             File::ensureDirectoryExists(dirname($path));
             File::put($path, $this->renderer->render($template));
         }
@@ -74,6 +75,7 @@ class InvoiceTemplatesController extends Controller
 
         return response()->download($path, $filename, [
             'Content-Type' => 'text/html; charset=UTF-8',
+            'X-Robots-Tag' => 'noindex, nofollow',
         ]);
     }
 
@@ -82,16 +84,15 @@ class InvoiceTemplatesController extends Controller
      */
     protected function catalog(): array
     {
-        $base = rtrim((string) config('sigesc.site_url', config('app.url')), '/');
-        $path = trim((string) config('invoice_templates.path', 'modelos-fatura'), '/');
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
 
         return collect(config('invoice_templates.templates', []))
-            ->map(function (array $template) use ($base, $path) {
+            ->map(function (array $template) use ($base) {
                 $slug = (string) $template['slug'];
                 $template['file'] = $slug.'.html';
                 $template['preview_url'] = url('/modelos-de-fatura/'.$slug);
                 $template['download_url'] = url('/modelos-de-fatura/'.$slug.'/download');
-                $template['public_url'] = $base.'/'.$path.'/'.$slug.'.html';
+                $template['public_url'] = $base.'/modelos-de-fatura/'.$slug;
                 $template['level_label'] = config('invoice_templates.levels.'.$template['level'].'.label', $template['level']);
                 $template['category_label'] = config('invoice_templates.categories.'.$template['category'], $template['category']);
 

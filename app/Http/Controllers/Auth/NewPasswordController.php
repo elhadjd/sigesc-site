@@ -26,6 +26,11 @@ class NewPasswordController extends Controller
         return Inertia::render('Auth/ResetPassword', [
             'email' => $request->email,
             'token' => $request->route('token'),
+            'seo' => [
+                'title' => 'Redefinir Palavra-passe | SIGESC',
+                'description' => 'Redefinição de palavra-passe SIGESC.',
+                'robots' => 'noindex,nofollow',
+            ],
         ]);
     }
 

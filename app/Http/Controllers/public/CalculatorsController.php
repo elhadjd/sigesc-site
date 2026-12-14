@@ -25,19 +25,19 @@ class CalculatorsController extends Controller
         $meta = $this->tax->meta();
         $prerender = $this->content->calculators($meta);
 
-        if (CrawlerDetector::isSearchCrawler($request)) {
-            return response()->view('seo.calculators-index', [
-                'seo' => $seo,
+        return $this->renderPublicPage(
+            $request,
+            'calculators/index',
+            [
                 'meta' => $meta,
-                'page' => $prerender,
-            ]);
-        }
-
-        return $this->renderPublicPage($request, 'calculators/index', [
-            'meta' => $meta,
-            'seo' => $seo,
-            'prerender' => $prerender,
-        ]);
+                'seo' => $seo,
+                'prerender' => $prerender,
+            ],
+            'seo.calculators-index',
+            [
+                'meta' => $meta,
+            ]
+        );
     }
 
     public function calculate(Request $request)

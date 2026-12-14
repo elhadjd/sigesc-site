@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AiContent\Article;
 use App\Models\Careers\JobListing;
 use App\Models\Post;
+use App\Support\ComercialMedia;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
@@ -15,17 +16,44 @@ class SitemapController extends Controller
     {
         $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
 
+        $homeImages = collect(ComercialMedia::all())
+            ->take(6)
+            ->map(fn (array $shot) => [
+                'loc' => $base.'/'.ltrim($shot['src'], '/'),
+                'title' => 'SIGESC Comercial — '.$shot['title'],
+                'caption' => $shot['alt'] ?: $shot['summary'],
+            ])
+            ->all();
+
         $staticUrls = [
-            ['loc' => $base.'/', 'changefreq' => 'weekly', 'priority' => '1.0'],
+            ['loc' => $base.'/', 'changefreq' => 'weekly', 'priority' => '1.0', 'images' => $homeImages],
             ['loc' => $base.'/produtos', 'changefreq' => 'weekly', 'priority' => '0.95'],
-            ['loc' => $base.'/produtos/comercial', 'changefreq' => 'weekly', 'priority' => '0.95'],
-            ['loc' => $base.'/produtos/hospitalar', 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => $base.'/produtos/odonto', 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => $base.'/produtos/escolar', 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => $base.'/produtos/hotelaria', 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => $base.'/produtos/pagamento-inteligente', 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => $base.'/produtos/developers', 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => $base.'/produtos/hub', 'changefreq' => 'weekly', 'priority' => '0.9'],
+        ];
+
+        foreach (config('sigesc_products.products', []) as $slug => $prod) {
+            $mediaClass = $prod['media_class'] ?? null;
+            $prodImages = [];
+            if (is_string($mediaClass) && class_exists($mediaClass) && method_exists($mediaClass, 'all')) {
+                foreach ($mediaClass::all() as $shot) {
+                    if (! empty($shot['src'])) {
+                        $prodImages[] = [
+                            'loc' => $base.'/'.ltrim($shot['src'], '/'),
+                            'title' => ($prod['name'] ?? 'SIGESC').' — '.($shot['title'] ?? ''),
+                            'caption' => $shot['alt'] ?? ($shot['summary'] ?? ''),
+                        ];
+                    }
+                }
+            }
+
+            $staticUrls[] = [
+                'loc' => $base.'/produtos/'.$slug,
+                'changefreq' => 'weekly',
+                'priority' => $slug === 'comercial' ? '0.95' : '0.9',
+                'images' => $prodImages,
+            ];
+        }
+
+        $staticUrls = array_merge($staticUrls, [
             ['loc' => $base.'/solutions', 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['loc' => $base.'/prices', 'changefreq' => 'monthly', 'priority' => '0.9'],
             ['loc' => $base.'/parceria', 'changefreq' => 'monthly', 'priority' => '0.9'],
@@ -54,14 +82,33 @@ class SitemapController extends Controller
             ['loc' => $base.'/humans.txt', 'changefreq' => 'yearly', 'priority' => '0.3'],
             ['loc' => $base.'/.well-known/security.txt', 'changefreq' => 'yearly', 'priority' => '0.2'],
             ['loc' => $base.'/.well-known/ai-plugin.json', 'changefreq' => 'yearly', 'priority' => '0.3'],
-        ];
+        ]);
 
         foreach (config('sigesc_modules', []) as $module) {
             if (! empty($module['slug'])) {
+                $modImages = [];
+                foreach (($module['screenshots'] ?? []) as $shot) {
+                    if (! empty($shot['src'])) {
+                        $modImages[] = [
+                            'loc' => $base.'/'.ltrim($shot['src'], '/'),
+                            'title' => ($module['name'] ?? 'SIGESC').' — '.($shot['title'] ?? ''),
+                            'caption' => $shot['alt'] ?? ($shot['summary'] ?? ''),
+                        ];
+                    }
+                }
+                if ($modImages === [] && ! empty($module['image'])) {
+                    $modImages[] = [
+                        'loc' => $base.'/'.ltrim($module['image'], '/'),
+                        'title' => 'SIGESC Comercial — '.$module['name'],
+                        'caption' => $module['description'] ?? $module['name'],
+                    ];
+                }
+
                 $staticUrls[] = [
                     'loc' => $base.'/modules/'.$module['slug'],
                     'changefreq' => ! empty($module['is_new']) ? 'weekly' : 'monthly',
                     'priority' => ! empty($module['is_new']) ? '0.85' : '0.75',
+                    'images' => $modImages,
                 ];
             }
         }
@@ -82,7 +129,6 @@ class SitemapController extends Controller
                 ->get(['slug', 'title', 'publish_date', 'updated_at', 'image']);
         });
 
-        // Also list published AI articles (in case sync lag); de-dupe by slug in the view layer.
         $aiArticles = Cache::remember('sitemap_ai_articles', 900, function () {
             return Article::published()
                 ->orderByDesc('published_at')

@@ -178,42 +178,50 @@ export default function FooterComponent() {
                             </li>
                             <li>
                                 <Link
-                                    href="/modules/inteligencia-artificial"
-                                    className="text-slate-600 transition hover:text-[#00a5cf]"
-                                >
-                                    IA Copilot & Agente Meta AI
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
                                     href="/modules/whatsapp-e-omnicanal"
                                     className="text-slate-600 transition hover:text-[#00a5cf]"
                                 >
-                                    WhatsApp Live Inbox
+                                    WhatsApp, Grupos & FB Shopping
                                 </Link>
                             </li>
                             <li>
                                 <Link
-                                    href="/modules/restaurantes"
+                                    href="/modules/marketing"
                                     className="text-slate-600 transition hover:text-[#00a5cf]"
                                 >
-                                    POS Restauração & Cozinha
+                                    SIGESC AI Marketing & Meta
                                 </Link>
                             </li>
                             <li>
                                 <Link
-                                    href="/modules/faturas-parceladas-e-subscricoes"
+                                    href="/modules/chamadas-e-conferencias"
                                     className="text-slate-600 transition hover:text-[#00a5cf]"
                                 >
-                                    Faturas Parceladas & Avenças
+                                    Telefonia Cloud & Conferências
                                 </Link>
                             </li>
                             <li>
                                 <Link
-                                    href="/modules/ponto-de-venda"
+                                    href="/modules/contratos"
                                     className="text-slate-600 transition hover:text-[#00a5cf]"
                                 >
-                                    Ponto de Venda (PDV)
+                                    Contratos Comerciais & Avenças
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/relatorios"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    Relatórios & Inteligência BI
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/modules/gestao-financeira"
+                                    className="text-slate-600 transition hover:text-[#00a5cf]"
+                                >
+                                    Tesouraria & Cofre Fiscal
                                 </Link>
                             </li>
                             <li>
@@ -226,18 +234,10 @@ export default function FooterComponent() {
                             </li>
                             <li>
                                 <Link
-                                    href="/modules/loja-virtual"
-                                    className="text-slate-600 transition hover:text-[#00a5cf]"
-                                >
-                                    Loja Virtual & Marketplace
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
                                     href="/solutions"
                                     className="font-semibold text-[#072030] hover:text-[#00a5cf]"
                                 >
-                                    Todos os 19 módulos →
+                                    Todos os 21 módulos →
                                 </Link>
                             </li>
                         </ul>

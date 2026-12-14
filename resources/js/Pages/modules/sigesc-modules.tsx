@@ -48,7 +48,7 @@ export default function SigescModuleShowcasePage({
             external: true,
         },
         secondary_cta: {
-            label: 'Ver todos os 19 módulos',
+            label: 'Ver todos os 21 módulos',
             href: '/solutions',
             external: false,
         },
@@ -101,7 +101,7 @@ export default function SigescModuleShowcasePage({
                 breadcrumbHref: '/solutions',
                 siblingKicker: 'Módulos integrados',
                 siblingHeading: 'Explore outros módulos do SIGESC Comercial',
-                siblingAllLabel: 'Ver todos os 19 módulos',
+                siblingAllLabel: 'Ver todos os 21 módulos',
                 siblingAllHref: '/solutions',
             }}
         />

@@ -4,28 +4,30 @@ namespace App\Support;
 
 class ConferenceMedia
 {
+    public const HERO_SRC = '/img/comercial/sistema-telefonia-cloud-voip-central-chamadas-comercial-sigesc.png';
+
     public static function all(): array
     {
         return [
             [
-                'key' => 'sala',
-                'src' => '/img/comercial/conferencia-sala.png',
-                'title' => 'Sala de Videoconferência HD no Navegador',
-                'alt' => 'Sala de videoconferência integrada ao SIGESC Comercial com vídeo, áudio e partilha de ecrã',
-                'summary' => 'Reuniões de equipa e demonstrações a clientes com partilha de ecrã, gravação e link externo sem registo.',
+                'key' => 'telefonia-cloud',
+                'src' => self::HERO_SRC,
+                'title' => 'Telefonia na Cloud VoIP & Linhas Empresariais',
+                'alt' => 'Consola de Telefonia na Cloud VoIP, linhas telefónicas empresariais e histórico de chamadas no SIGESC Comercial',
+                'summary' => 'Gira linhas telefónicas empresariais, operadores autorizados, softphone WebRTC no navegador, carteira e relatórios de consumo.',
             ],
             [
-                'key' => 'chamadas',
-                'src' => '/img/comercial/chamadas.png',
-                'title' => 'Central de Chamadas e Salas Agendadas',
-                'alt' => 'Gestão de chamadas internas e salas de conferência no SIGESC Comercial',
-                'summary' => 'Crie salas instantâneas, agende reuniões comerciais e efetue chamadas diretas entre colegas da empresa.',
+                'key' => 'conferencia-sala',
+                'src' => '/img/comercial/chamadas-voip-salas-videoconferencia-equipa-clientes-sigesc.png',
+                'title' => 'Chamadas de Rede & Salas de Videoconferência HD',
+                'alt' => 'Central de chamadas internas e salas de videoconferência HD com convite por WhatsApp no SIGESC Comercial',
+                'summary' => 'Efetue chamadas diretas entre colegas e crie salas de videoconferência com sala de espera controlada e convite imediato via WhatsApp.',
             ],
         ];
     }
 
     public static function heroSrc(): ?string
     {
-        return '/img/comercial/conferencia-sala.png';
+        return self::HERO_SRC;
     }
 }

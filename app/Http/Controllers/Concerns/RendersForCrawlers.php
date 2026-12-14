@@ -30,6 +30,11 @@ trait RendersForCrawlers
             $props['prerender'] = $prerender;
         }
 
+        $robotsMeta = (string) ($seo['robots'] ?? 'index,follow');
+        $robotsHeader = str_contains(strtolower($robotsMeta), 'noindex')
+            ? (str_contains(strtolower($robotsMeta), 'nofollow') ? 'noindex, nofollow' : 'noindex, follow')
+            : 'index, follow';
+
         if (CrawlerDetector::isSearchCrawler($request)) {
             return response()->view($seoBlade, array_merge([
                 'seo' => $seo,
@@ -39,9 +44,12 @@ trait RendersForCrawlers
                     'sections' => [],
                     'links' => [],
                 ],
-            ], $bladeData));
+            ], $bladeData))->header('X-Robots-Tag', $robotsHeader);
         }
 
-        return Inertia::render($inertiaComponent, $props)->toResponse($request);
+        $response = Inertia::render($inertiaComponent, $props)->toResponse($request);
+        $response->headers->set('X-Robots-Tag', $robotsHeader);
+
+        return $response;
     }
 }

@@ -28,7 +28,14 @@ class modules extends Controller
         $resolved = $this->content->resolveModule((string) $module);
         abort_if($resolved === null, 404);
 
-        $payload = $this->content->moduleShowcasePayload((string) $module);
+        $canonicalPath = '/modules/'.$resolved['slug'];
+        if ('/'.ltrim($request->path(), '/') !== $canonicalPath) {
+            $qs = $request->getQueryString();
+
+            return redirect($canonicalPath.($qs ? '?'.$qs : ''), 301);
+        }
+
+        $payload = $this->content->moduleShowcasePayload($resolved['slug']);
         $slug = $payload['slug'];
         $allModules = $this->content->modules();
 
@@ -43,7 +50,7 @@ class modules extends Controller
                 'tagline' => $m['description'],
                 'description' => $m['description'],
                 'href' => '/modules/'.$m['slug'],
-                'image' => $m['image'] ?? '/img/comercial/dashboard.png',
+                'image' => $m['image'] ?? \App\Support\ComercialMedia::heroSrc(),
                 'badge' => $m['badge'] ?? 'SIGESC Comercial',
             ])
             ->values()

@@ -132,7 +132,7 @@ export const HeaderComponent = ({ auth }: { auth?: { user?: any } }) => {
             wideDropdown: true,
             dropdown: solutionItems,
             dropdownFooter: {
-                label: 'Explorar todos os 19 módulos do SIGESC Comercial →',
+                label: 'Explorar todos os 21 módulos do SIGESC Comercial →',
                 href: '/solutions',
             },
         },

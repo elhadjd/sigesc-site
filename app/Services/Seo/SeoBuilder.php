@@ -7,6 +7,19 @@ use Illuminate\Support\Str;
 
 class SeoBuilder
 {
+    public function siteUrl(string $path = ''): string
+    {
+        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
+        if ($path === '' || $path === '/') {
+            return $base;
+        }
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        return $base.'/'.ltrim($path, '/');
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
@@ -14,7 +27,7 @@ class SeoBuilder
     public function defaults(array $overrides = []): array
     {
         $siteName = 'SIGESC';
-        $url = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
+        $url = $this->siteUrl();
         $geo = app(GeoManifest::class);
         $coreLd = $geo->coreJsonLd();
 
@@ -31,16 +44,21 @@ class SeoBuilder
             'keywords' => $geo->keywordsCsv(),
             'canonical' => $url,
             'og_type' => 'website',
-            'og_image' => config('sigesc.social_og_image', $url.'/img/comercial/dashboard.png'),
+            'og_image' => config('sigesc.social_og_image', $url.\App\Support\ComercialMedia::heroSrc()),
             'robots' => 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
             'twitter_card' => 'summary_large_image',
             'locale' => 'pt_AO',
             'agt_certification_number' => config('geo.certification.number', config('sigesc.agt_certification.number', 'FE/323/AGT/2026')),
             'geo_links' => $geo->headLinks(),
+            'pagination_links' => [],
             'json_ld' => $coreLd,
         ];
 
         $merged = array_replace_recursive($base, $overrides);
+
+        if (array_key_exists('pagination_links', $overrides) && is_array($overrides['pagination_links'])) {
+            $merged['pagination_links'] = array_values($overrides['pagination_links']);
+        }
 
         if (is_array($overrideJsonLd)) {
             $merged['json_ld'] = array_values(array_merge($coreLd, $overrideJsonLd));
@@ -52,23 +70,54 @@ class SeoBuilder
     /**
      * @return array<string, mixed>
      */
-    public function forBlogIndex(): array
+    public function forBlogIndex(int $currentPage = 1, int $lastPage = 1, bool $isFiltered = false): array
     {
-        $url = route('blog.posts', absolute: true);
+        $indexUrl = $this->siteUrl('/blog/posts');
+        $currentPage = max(1, $currentPage);
+        $lastPage = max($currentPage, $lastPage);
 
-        return $this->defaults([
-            'title' => 'Blog SIGESC | Faturação Eletrónica AGT e Gestão Comercial em Angola',
-            'description' => 'Artigos semanais sobre faturação eletrónica AGT, compliance fiscal e software de gestão comercial para empresas em Angola.',
+        $canonical = (! $isFiltered && $currentPage > 1)
+            ? $indexUrl.'?page='.$currentPage
+            : $indexUrl;
+
+        $title = (! $isFiltered && $currentPage > 1)
+            ? "Blog SIGESC — Página {$currentPage} | Faturação Eletrónica AGT e Gestão Comercial em Angola"
+            : 'Blog SIGESC | Faturação Eletrónica AGT e Gestão Comercial em Angola';
+
+        $description = (! $isFiltered && $currentPage > 1)
+            ? "Página {$currentPage} de {$lastPage} do Blog SIGESC — Artigos sobre faturação eletrónica AGT, compliance fiscal e software de gestão comercial para empresas em Angola."
+            : 'Artigos semanais sobre faturação eletrónica AGT, compliance fiscal e software de gestão comercial para empresas em Angola.';
+
+        $paginationLinks = [];
+        if (! $isFiltered) {
+            if ($currentPage > 1) {
+                $paginationLinks[] = [
+                    'rel' => 'prev',
+                    'href' => $currentPage === 2 ? $indexUrl : $indexUrl.'?page='.($currentPage - 1),
+                ];
+            }
+            if ($currentPage < $lastPage) {
+                $paginationLinks[] = [
+                    'rel' => 'next',
+                    'href' => $indexUrl.'?page='.($currentPage + 1),
+                ];
+            }
+        }
+
+        $overrides = [
+            'title' => $title,
+            'description' => $description,
             'keywords' => 'blog SIGESC, AGT, faturação eletrónica, gestão comercial Angola, ERP',
-            'canonical' => $url,
+            'canonical' => $canonical,
             'og_type' => 'website',
+            'pagination_links' => $paginationLinks,
             'json_ld' => [
                 [
                     '@context' => 'https://schema.org',
                     '@type' => 'Blog',
-                    'name' => 'Blog SIGESC',
-                    'url' => $url,
-                    'description' => 'Conteúdo especializado sobre faturação eletrónica e gestão comercial em Angola.',
+                    'name' => (! $isFiltered && $currentPage > 1) ? "Blog SIGESC — Página {$currentPage}" : 'Blog SIGESC',
+                    'url' => $canonical,
+                    'description' => $description,
                     'publisher' => [
                         '@type' => 'Organization',
                         'name' => 'SIGESC',
@@ -79,7 +128,13 @@ class SeoBuilder
                     ],
                 ],
             ],
-        ]);
+        ];
+
+        if ($isFiltered) {
+            $overrides['robots'] = 'noindex,follow';
+        }
+
+        return $this->defaults($overrides);
     }
 
     /**
@@ -87,7 +142,7 @@ class SeoBuilder
      */
     public function forPost(Post $post): array
     {
-        $url = route('blog.posts.show', $post->slug, absolute: true);
+        $url = $this->siteUrl('/blog/posts/'.$post->slug);
         $image = $this->absoluteUrl($post->image);
         $description = $post->meta_description ?: $post->excerpt;
         $title = $post->meta_title ?: $post->title;
@@ -138,13 +193,13 @@ class SeoBuilder
                     '@type' => 'ListItem',
                     'position' => 1,
                     'name' => 'Início',
-                    'item' => rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/'),
+                    'item' => $this->siteUrl(),
                 ],
                 [
                     '@type' => 'ListItem',
                     'position' => 2,
                     'name' => 'Blog',
-                    'item' => route('blog.posts', absolute: true),
+                    'item' => $this->siteUrl('/blog/posts'),
                 ],
                 [
                     '@type' => 'ListItem',
@@ -280,10 +335,10 @@ class SeoBuilder
         $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
 
         return $this->forPage([
-            'title' => "Soluções e Módulos SIGESC | Faturação Eletrónica AGT {$agt}, IA, PDV, Restauração & WhatsApp",
-            'description' => "Explore os 19 módulos integrados do SIGESC Comercial em Angola: Faturação Eletrónica AGT ({$agt}), IA Copilot, WhatsApp Live Inbox, PDV, Restauração, Stock, RH (IRT/INSS) e Loja Virtual.",
+            'title' => "Soluções e Módulos SIGESC | Faturação Eletrónica AGT {$agt}, WhatsApp, IA Marketing, PDV & Contratos",
+            'description' => "Explore os 21 módulos integrados do SIGESC Comercial em Angola: Faturação Eletrónica AGT ({$agt}), WhatsApp, Facebook Shopping, SIGESC AI Marketing, Telefonia, PDV, Stock, Tesouraria, RH, Contratos e Relatórios.",
             'path' => '/solutions',
-            'og_image' => $base.'/img/comercial/dashboard.png',
+            'og_image' => $base.\App\Support\ComercialMedia::heroSrc(),
             'keywords' => app(GeoManifest::class)->keywordsCsv(),
             'faq' => array_slice(config('geo.faqs', []), 0, 4),
         ]);
@@ -303,14 +358,31 @@ class SeoBuilder
                 'title' => "Módulo {$moduleNameOrSlug} | SIGESC Angola",
                 'description' => "Conheça o módulo {$moduleNameOrSlug} integrado ao ERP SIGESC Comercial certificado pela AGT ({$agt}) em Angola.",
                 'path' => '/modules/'.$slug,
-                'og_image' => $base.'/img/comercial/dashboard.png',
+                'og_image' => $base.\App\Support\ComercialMedia::heroSrc(),
                 'keywords' => "SIGESC {$moduleNameOrSlug}, módulo gestão, software Angola",
             ]);
         }
 
         $slug = $resolved['slug'];
         $url = $base.'/modules/'.$slug;
-        $image = $base.($resolved['image'] ?? '/img/comercial/dashboard.png');
+        $image = $base.($resolved['image'] ?? \App\Support\ComercialMedia::heroSrc());
+
+        $screenshotLd = collect($resolved['screenshots'] ?? [])
+            ->filter(fn ($s) => ! empty($s['src']))
+            ->values()
+            ->map(fn (array $s, int $idx) => [
+                '@type' => 'ImageObject',
+                'contentUrl' => $base.'/'.ltrim((string) $s['src'], '/'),
+                'url' => $base.'/'.ltrim((string) $s['src'], '/'),
+                'name' => 'SIGESC Comercial — '.($s['title'] ?? $resolved['name']),
+                'caption' => $s['alt'] ?? ($s['summary'] ?? $resolved['name']),
+                'description' => $s['summary'] ?? $resolved['description'],
+                'width' => 1440,
+                'height' => 900,
+                'inLanguage' => 'pt-AO',
+                'representativeOfPage' => $idx === 0,
+            ])
+            ->all();
 
         return $this->forPage([
             'title' => "{$resolved['name']} | SIGESC Comercial Angola (AGT {$agt})",
@@ -330,6 +402,7 @@ class SeoBuilder
                     'description' => $resolved['description'],
                     'url' => $url,
                     'image' => $image,
+                    'screenshot' => $screenshotLd !== [] ? $screenshotLd : [$image],
                     'offers' => [
                         '@type' => 'AggregateOffer',
                         'url' => $base.'/prices',
@@ -667,7 +740,7 @@ class SeoBuilder
 
     public function forPartnership(): array
     {
-        $url = route('partnership.index', absolute: true);
+        $url = $this->siteUrl('/parceria');
         $cfg = config('sigesc.partnership', []);
         $price = (int) ($cfg['monthly_price'] ?? 40000);
         $priceLabel = number_format($price, 0, ',', '.').' '.($cfg['currency_label'] ?? 'Kz');
@@ -810,7 +883,7 @@ class SeoBuilder
             'title' => 'Produtos SIGESC | ERP Comercial, Hospitalar, Odonto, Escolar, Hotelaria, Pagamentos, API & HUB',
             'description' => "Conheça os 8 produtos do ecossistema SIGESC em Angola: ERP Comercial (AGT {$agt}), Hospitalar & Clínica, Odonto, Escolar, Hotelaria PMS, Pagamento Inteligente OCR, API para Developers e HUB Contabilidade.",
             'path' => '/produtos',
-            'og_image' => $base.'/img/comercial/dashboard.png',
+            'og_image' => $base.\App\Support\ComercialMedia::heroSrc(),
             'keywords' => implode(', ', [
                 'produtos SIGESC',
                 'ecossistema SIGESC Angola',
@@ -850,10 +923,30 @@ class SeoBuilder
         $hero = (is_string($mediaClass) && class_exists($mediaClass) && method_exists($mediaClass, 'heroSrc'))
             ? $mediaClass::heroSrc()
             : null;
+        $allShots = (is_string($mediaClass) && class_exists($mediaClass) && method_exists($mediaClass, 'all'))
+            ? $mediaClass::all()
+            : [];
         $seoMeta = $def['seo'] ?? [];
         $faqs = $def['faqs'] ?? [];
 
-        $imageUrl = $hero ? $base.$hero : config('sigesc.social_og_image', $base.'/img/comercial/dashboard.png');
+        $imageUrl = $hero ? $base.$hero : config('sigesc.social_og_image', $base.\App\Support\ComercialMedia::heroSrc());
+        $screenshotLd = collect($allShots)
+            ->filter(fn ($s) => ! empty($s['src']))
+            ->values()
+            ->map(fn (array $s, int $idx) => [
+                '@type' => 'ImageObject',
+                'contentUrl' => $base.'/'.ltrim((string) $s['src'], '/'),
+                'url' => $base.'/'.ltrim((string) $s['src'], '/'),
+                'name' => ($def['name'] ?? 'SIGESC').' — '.($s['title'] ?? ''),
+                'caption' => $s['alt'] ?? ($s['summary'] ?? ''),
+                'description' => $s['summary'] ?? ($def['description'] ?? ''),
+                'width' => 1440,
+                'height' => 900,
+                'inLanguage' => 'pt-AO',
+                'representativeOfPage' => $idx === 0,
+            ])
+            ->all();
+
         $offerLd = $slug === 'comercial'
             ? [
                 '@type' => 'AggregateOffer',
@@ -900,6 +993,7 @@ class SeoBuilder
                     'url' => $url,
                     'sameAs' => array_values(array_unique(array_filter([$productUrl]))),
                     'image' => $imageUrl,
+                    'screenshot' => $screenshotLd !== [] ? $screenshotLd : [$imageUrl],
                     'offers' => $offerLd,
                     'featureList' => array_slice((array) ($def['highlights'] ?? []), 0, 8),
                 ],
@@ -974,8 +1068,8 @@ class SeoBuilder
      */
     public function forCareers(array $jobs = []): array
     {
-        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
-        $url = route('careers.index', absolute: true);
+        $base = $this->siteUrl();
+        $url = $this->siteUrl('/carreiras');
         $count = count($jobs);
         $titles = collect($jobs)->pluck('title')->filter()->take(5)->implode(', ');
         $lead = $count > 0
@@ -998,7 +1092,7 @@ class SeoBuilder
             $itemListElements[] = [
                 '@type' => 'ListItem',
                 'position' => $i + 1,
-                'url' => route('careers.show', $job['slug'], absolute: true),
+                'url' => $this->siteUrl('/carreiras/'.$job['slug']),
                 'name' => $job['title'],
             ];
         }
@@ -1065,9 +1159,9 @@ class SeoBuilder
 
     public function forCareerJob(\App\Models\Careers\JobListing $job): array
     {
-        $base = rtrim((string) (config('sigesc.site_url') ?: config('app.url')), '/');
-        $url = route('careers.show', $job->slug, absolute: true);
-        $indexUrl = route('careers.index', absolute: true);
+        $base = $this->siteUrl();
+        $url = $this->siteUrl('/carreiras/'.$job->slug);
+        $indexUrl = $this->siteUrl('/carreiras');
         $description = $job->summary
             ?: str($job->description)->limit(155)->toString();
 
@@ -1170,7 +1264,7 @@ class SeoBuilder
 
     public function forAskExpert(): array
     {
-        $url = route('ask-expert.index', absolute: true);
+        $url = $this->siteUrl('/pergunte-ao-especialista');
         $faqs = [
             [
                 'question' => 'O que é o Pergunte ao Especialista do SIGESC?',
@@ -1241,7 +1335,7 @@ class SeoBuilder
 
     public function forCalculators(): array
     {
-        $url = route('calculators.index', absolute: true);
+        $url = $this->siteUrl('/calculadoras');
         $faqs = [
             [
                 'question' => 'Existe calculadora de IVA gratuita para Angola?',
@@ -1309,7 +1403,7 @@ class SeoBuilder
 
     public function forBarcodeQrGenerator(): array
     {
-        $url = route('barcode-qr-generator.index', absolute: true);
+        $url = $this->siteUrl('/gerador-de-codigo-barras');
         $faqs = [
             [
                 'question' => 'Como criar um QR Code grátis online?',
@@ -1377,7 +1471,7 @@ class SeoBuilder
 
     public function forInvoiceGenerator(): array
     {
-        $url = route('invoice-generator.index', absolute: true);
+        $url = $this->siteUrl('/gerador-de-fatura');
         $faqs = [
             [
                 'question' => 'Como criar uma fatura online grátis em Angola?',
@@ -1445,7 +1539,7 @@ class SeoBuilder
 
     public function forInvoiceTemplates(): array
     {
-        $url = route('invoice-templates.index', absolute: true);
+        $url = $this->siteUrl('/modelos-de-fatura');
         $faqs = [
             [
                 'question' => 'Onde descarregar modelos de fatura gratuitos em Angola?',
