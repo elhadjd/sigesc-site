@@ -22,14 +22,14 @@ import {
 } from '@/services/public/domains';
 
 const CATEGORY_TABS = [
-    { id: 'all', label: 'Todos os Módulos (19)' },
-    { id: 'new', label: 'Novos Módulos (5)' },
-    { id: 'Fiscal & Faturação', label: 'Fiscal & Faturação' },
+    { id: 'all', label: 'Todos os Módulos (21)' },
+    { id: 'new', label: 'Novos & Destaques (7)' },
+    { id: 'Fiscal & Faturação', label: 'Fiscal, Faturação & Contratos' },
     { id: 'Vendas & POS', label: 'Vendas & POS' },
-    { id: 'IA & Omnicanal', label: 'IA & Omnicanal' },
-    { id: 'Stock & Operações', label: 'Stock & Operações' },
-    { id: 'E-Commerce & Expansão', label: 'E-Commerce & Expansão' },
-    { id: 'Finanças & Capital Humano', label: 'Finanças & RH' },
+    { id: 'IA & Omnicanal', label: 'WhatsApp, IA & Telefonia' },
+    { id: 'Stock & Operações', label: 'Stock & Compras' },
+    { id: 'E-Commerce & Expansão', label: 'E-Commerce & Marketplace' },
+    { id: 'Finanças & Capital Humano', label: 'Tesouraria, RH & Relatórios' },
 ];
 
 function ModuleCard({ item }: { item: SigescFeatureItem }) {
@@ -42,7 +42,11 @@ function ModuleCard({ item }: { item: SigescFeatureItem }) {
             >
                 <img
                     src={item.image}
-                    alt={item.name}
+                    alt={item.imageAlt || `SIGESC Comercial — ${item.name}`}
+                    title={`SIGESC Comercial — ${item.name}`}
+                    width={1440}
+                    height={900}
+                    decoding="async"
                     loading="lazy"
                     className="h-full w-full object-contain object-top transition duration-300 group-hover:scale-[1.015]"
                 />
@@ -127,7 +131,7 @@ export default function SolutionsPage() {
                 <SeoHead
                     seo={props.seo}
                     fallbackTitle={`Soluções e Módulos SIGESC | Faturação Eletrónica AGT ${SIGESC_AGT_CERT_NUMBER}, IA, PDV & WhatsApp`}
-                    fallbackDescription="Explore os 19 módulos integrados do SIGESC Comercial em Angola: Faturação Eletrónica AGT, IA Copilot, WhatsApp Live Inbox, PDV, Restauração, Stock, RH e Loja Virtual."
+                    fallbackDescription="Explore os 21 módulos integrados do SIGESC Comercial em Angola: Faturação Eletrónica AGT, IA Copilot, WhatsApp Live Inbox, PDV, Restauração, Stock, RH e Loja Virtual."
                 />
                 <HeaderComponent auth={props.auth} />
 
@@ -140,7 +144,7 @@ export default function SolutionsPage() {
                                     SIGESC Comercial · Certificação AGT {SIGESC_AGT_CERT_NUMBER}
                                 </p>
                                 <h1 className="mt-3 font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-5xl">
-                                    19 módulos nativos para gerir cada área da sua empresa num só sistema
+                                    21 módulos nativos para gerir cada área da sua empresa num só sistema
                                 </h1>
                                 <p className="mt-5 text-base leading-relaxed text-white/80 sm:text-lg">
                                     Ative apenas o que precisa hoje e acrescente novos módulos à medida que cresce — da Faturação Eletrónica AGT e Ponto de Venda ao Assistente IA Copilot, WhatsApp Live Inbox, Restauração, RH (IRT/INSS) e Loja Virtual.
@@ -218,7 +222,7 @@ export default function SolutionsPage() {
                                         }}
                                         className="mt-4 rounded-md bg-[#072235] px-4 py-2 text-xs font-semibold text-white"
                                     >
-                                        Mostrar todos os 19 módulos
+                                        Mostrar todos os 21 módulos
                                     </button>
                                 </div>
                             ) : (

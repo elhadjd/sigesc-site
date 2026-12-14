@@ -11,11 +11,22 @@
     @if (config('sigesc.analytics.google_site_verification'))
     <meta name="google-site-verification" content="{{ config('sigesc.analytics.google_site_verification') }}">
     @endif
-    <meta name="robots" content="{{ $seo['robots'] ?? 'index,follow' }}">
+    @php
+        $seoRobots = (string) ($seo['robots'] ?? 'index,follow');
+        $isNoIndex = str_contains(strtolower($seoRobots), 'noindex');
+    @endphp
+    <meta name="robots" content="{{ $seoRobots }}">
+    @if (!$isNoIndex)
     <link rel="canonical" href="{{ $seo['canonical'] }}">
     <link rel="alternate" hreflang="pt-AO" href="{{ $seo['canonical'] }}">
     <link rel="alternate" hreflang="pt" href="{{ $seo['canonical'] }}">
     <link rel="alternate" hreflang="x-default" href="{{ $seo['canonical'] }}">
+    @endif
+    @foreach ($seo['pagination_links'] ?? [] as $pageLink)
+    @if (!empty($pageLink['rel']) && !empty($pageLink['href']))
+    <link rel="{{ $pageLink['rel'] }}" href="{{ $pageLink['href'] }}">
+    @endif
+    @endforeach
     <meta property="og:site_name" content="{{ $seo['site_name'] ?? 'SIGESC' }}">
     <meta property="og:type" content="{{ $seo['og_type'] ?? 'website' }}">
     <meta property="og:title" content="{{ $seo['title'] }}">

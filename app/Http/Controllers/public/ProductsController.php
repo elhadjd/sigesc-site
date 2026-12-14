@@ -45,7 +45,9 @@ class ProductsController extends Controller
 
     public function clinica(Request $request)
     {
-        return $this->renderProduct($request, 'hospitalar');
+        $qs = $request->getQueryString();
+
+        return redirect('/produtos/hospitalar'.($qs ? '?'.$qs : ''), 301);
     }
 
     public function odonto(Request $request)
@@ -65,7 +67,9 @@ class ProductsController extends Controller
 
     public function hotel(Request $request)
     {
-        return $this->renderProduct($request, 'hotelaria');
+        $qs = $request->getQueryString();
+
+        return redirect('/produtos/hotelaria'.($qs ? '?'.$qs : ''), 301);
     }
 
     public function pagamentoInteligente(Request $request)

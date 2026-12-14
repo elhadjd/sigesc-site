@@ -26,7 +26,7 @@ class CrmModulePageTest extends TestCase
         $shots = \App\Support\CrmScreenshots::all();
 
         $this->assertNotEmpty($shots);
-        $this->assertSame('/img/comercial/crm-pipeline.png', \App\Support\CrmScreenshots::heroSrc());
+        $this->assertSame('/img/comercial/crm-funil-vendas-kanban-gestao-comercial-sigesc-angola.png', \App\Support\CrmScreenshots::heroSrc());
     }
 
     public function test_seo_builder_for_crm_has_faq_and_software_schema(): void

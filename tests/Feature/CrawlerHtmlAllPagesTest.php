@@ -142,7 +142,7 @@ class CrawlerHtmlAllPagesTest extends TestCase
 
         $this->assertStringContainsString('CRM', $html);
         $this->assertStringContainsString('WhatsApp', $html);
-        $this->assertStringContainsString('/img/comercial/crm-pipeline.png', $html);
+        $this->assertStringContainsString('/img/comercial/crm-funil-vendas-kanban-gestao-comercial-sigesc-angola.png', $html);
         $this->assertStringContainsString('SoftwareApplication', $html);
         $this->assertStringContainsString('Conteúdo indexável gerado no servidor', $html);
         $this->assertStringNotContainsString('data-page=', $html);
@@ -174,7 +174,7 @@ class CrawlerHtmlAllPagesTest extends TestCase
 
         $this->assertStringContainsString('Videoconferências', $html);
         $this->assertStringContainsString('partilha', mb_strtolower($html));
-        $this->assertStringContainsString('/img/comercial/conferencia-sala.png', $html);
+        $this->assertStringContainsString('/img/comercial/sistema-telefonia-cloud-voip-central-chamadas-comercial-sigesc.png', $html);
         $this->assertStringContainsString('SoftwareApplication', $html);
         $this->assertStringContainsString('Conteúdo indexável gerado no servidor', $html);
         $this->assertStringNotContainsString('data-page=', $html);
@@ -205,7 +205,7 @@ class CrawlerHtmlAllPagesTest extends TestCase
         $html = $response->getContent();
 
         $this->assertStringContainsString('Marketplace', $html);
-        $this->assertStringContainsString('/img/comercial/marketplace.png', $html);
+        $this->assertStringContainsString('/img/comercial/marketplace-sigesc-vitrine-empresas-produtos-angola.png', $html);
         $this->assertStringContainsString('SoftwareApplication', $html);
         $this->assertStringContainsString('Conteúdo indexável gerado no servidor', $html);
         $this->assertStringNotContainsString('data-page=', $html);

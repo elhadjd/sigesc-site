@@ -30,6 +30,8 @@ class LocalCoverCatalog
         '/img/appointment/',
         '/img/dropshipping/',
         '/img/crm/',
+        '/img/comercial/',
+        '/img/produtos/',
         '/img/dashboard',
         '/img/sigesc',
         '/img/Sigesc',

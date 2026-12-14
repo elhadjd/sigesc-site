@@ -24,7 +24,13 @@ class RegisteredUserController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Auth/Register');
+        return Inertia::render('Auth/Register', [
+            'seo' => [
+                'title' => 'Criar Conta | SIGESC',
+                'description' => 'Registo de conta SIGESC.',
+                'robots' => 'noindex,nofollow',
+            ],
+        ]);
     }
 
     /**

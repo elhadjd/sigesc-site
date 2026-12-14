@@ -27,6 +27,11 @@ class AuthenticatedSessionController extends Controller
         return Inertia::render('Auth/index', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
+            'seo' => [
+                'title' => 'Iniciar Sessão | SIGESC',
+                'description' => 'Acesso à conta SIGESC.',
+                'robots' => 'noindex,nofollow',
+            ],
         ]);
     }
 

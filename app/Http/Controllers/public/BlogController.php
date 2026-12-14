@@ -25,9 +25,36 @@ class BlogController extends Controller
      */
     public function index(Request $request)
     {
+        $category = trim((string) $request->query('category', 'all'));
+        $search = trim((string) $request->query('search', ''));
+        $sort = trim((string) $request->query('sort', 'newest'));
+
+        $isFiltered = ($category !== '' && $category !== 'all')
+            || $search !== ''
+            || ($sort !== '' && $sort !== 'newest');
+
+        if ($request->query->has('page')) {
+            $rawPage = $request->query('page');
+            if (! is_scalar($rawPage) || ! preg_match('/^[1-9][0-9]*$/', (string) $rawPage)) {
+                abort(404);
+            }
+
+            if ((int) $rawPage === 1 && ! $isFiltered) {
+                return redirect('/blog/posts', 301);
+            }
+        }
+
         $data = $this->listingPayload($request);
-        $seo = $this->seo->forBlogIndex();
-        $prerender = $this->content->blogIndex($data['posts'], $data['categories']);
+        $currentPage = (int) ($data['pagination']['current_page'] ?? 1);
+        $lastPage = max(1, (int) ($data['pagination']['last_page'] ?? 1));
+
+        if ($currentPage > 1 && $currentPage > $lastPage) {
+            abort(404);
+        }
+
+        $seo = $this->seo->forBlogIndex($currentPage, $lastPage, $isFiltered);
+        $prerender = $this->content->blogIndex($data['posts'], $data['categories'], $currentPage, $lastPage);
+        $robotsHeader = $isFiltered ? 'noindex, follow' : 'index, follow';
 
         if (CrawlerDetector::isSearchCrawler($request)) {
             return response()
@@ -38,7 +65,7 @@ class BlogController extends Controller
                     'page' => $prerender,
                     'categories' => $data['categories'],
                 ])
-                ->header('X-Robots-Tag', 'index, follow');
+                ->header('X-Robots-Tag', $robotsHeader);
         }
 
         return Inertia::render('blog/index', [
@@ -49,13 +76,13 @@ class BlogController extends Controller
             'recentPosts' => $data['recentPosts'],
             'trendingPosts' => $data['trendingPosts'],
             'filters' => [
-                'category' => $request->category ?? 'all',
-                'search' => $request->search ?? '',
-                'sort' => $request->sort ?? 'newest',
+                'category' => $category !== '' ? $category : 'all',
+                'search' => $search,
+                'sort' => $sort !== '' ? $sort : 'newest',
             ],
             'seo' => $seo,
             'prerender' => $prerender,
-        ]);
+        ])->toResponse($request)->header('X-Robots-Tag', $robotsHeader);
     }
 
     /**
@@ -65,7 +92,8 @@ class BlogController extends Controller
     {
         return response()
             ->json($this->listingPayload($request))
-            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate')
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     /**
@@ -185,7 +213,7 @@ class BlogController extends Controller
             'post' => $data['post'],
             'relatedPosts' => $data['relatedPosts'],
             'seo' => $seo,
-        ]);
+        ])->toResponse($request)->header('X-Robots-Tag', 'index, follow');
     }
 
     /**

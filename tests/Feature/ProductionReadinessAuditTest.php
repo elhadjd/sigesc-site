@@ -45,35 +45,50 @@ class ProductionReadinessAuditTest extends TestCase
             }
         }
 
-        // Aliases return 200 with canonical pointing to primary product slug
+        // Aliases redirect via 301 to single canonical product URL (no duplicate 200 alternate pages in GSC)
         $this->withHeaders($crawlerHeaders)
             ->get('/produtos/clinica')
-            ->assertOk()
-            ->assertSee('https://sisgesc.net/produtos/hospitalar', false);
+            ->assertRedirect('/produtos/hospitalar')
+            ->assertStatus(301);
 
         $this->withHeaders($crawlerHeaders)
             ->get('/produtos/hotel')
-            ->assertOk()
-            ->assertSee('https://sisgesc.net/produtos/hotelaria', false);
+            ->assertRedirect('/produtos/hotelaria')
+            ->assertStatus(301);
 
-        foreach (config('sigesc_modules', []) as $mod) {
+        $modules = config('sigesc_modules', []);
+        $this->assertCount(21, $modules);
+
+        foreach ($modules as $mod) {
             $slug = $mod['slug'];
+            if (! empty($mod['image'])) {
+                $this->assertFileExists(public_path(ltrim($mod['image'], '/')), "Missing module hero {$mod['image']}");
+            }
+            foreach (($mod['screenshots'] ?? []) as $shot) {
+                $this->assertFileExists(public_path(ltrim($shot['src'], '/')), "Missing module screenshot {$shot['src']}");
+            }
+
             $res = $this->withHeaders($crawlerHeaders)->get('/modules/'.$slug);
             $res->assertOk();
             $html = $res->getContent();
             $this->assertStringContainsString("https://sisgesc.net/modules/{$slug}", $html);
             $this->assertStringContainsString('BreadcrumbList', $html);
+            $this->assertStringContainsString('ImageObject', $html);
         }
 
-        // Top-level standalone module landing routes
+        // Top-level standalone module shortcuts 301 redirect to canonical /modules/{slug}
         foreach ([
-            '/faturacao-eletronica-agt',
-            '/inteligencia-artificial',
-            '/whatsapp-omnicanal',
-            '/pos-restauracao',
-            '/faturas-parceladas',
-        ] as $standalone) {
-            $this->get($standalone)->assertOk();
+            '/faturacao-eletronica-agt' => '/modules/faturacao-eletronica-agt',
+            '/inteligencia-artificial' => '/modules/inteligencia-artificial',
+            '/whatsapp-omnicanal' => '/modules/whatsapp-e-omnicanal',
+            '/sigesc-ai-marketing' => '/modules/marketing',
+            '/telefonia' => '/modules/chamadas-e-conferencias',
+            '/contratos' => '/modules/contratos',
+            '/relatorios' => '/modules/relatorios',
+            '/pos-restauracao' => '/modules/restaurantes',
+            '/faturas-parceladas' => '/modules/faturas-parceladas-e-subscricoes',
+        ] as $standalone => $canonicalTarget) {
+            $this->get($standalone)->assertRedirect($canonicalTarget)->assertStatus(301);
         }
     }
 
@@ -100,9 +115,15 @@ class ProductionReadinessAuditTest extends TestCase
         $this->assertStringContainsString('https://sisgesc.net/produtos/comercial', $xml);
         $this->assertStringContainsString('https://sisgesc.net/produtos/pagamento-inteligente', $xml);
         $this->assertStringContainsString('https://sisgesc.net/modules/faturacao-eletronica-agt', $xml);
+        $this->assertStringContainsString('https://sisgesc.net/modules/contratos', $xml);
+        $this->assertStringContainsString('https://sisgesc.net/modules/relatorios', $xml);
+        $this->assertStringContainsString('<image:loc>https://sisgesc.net/img/comercial/software-faturacao-gestao-comercial-sigesc-painel-angola.png</image:loc>', $xml);
+        $this->assertStringContainsString('<image:loc>https://sisgesc.net/img/comercial/whatsapp-relatorios-desempenho-metricas-atendimento-sigesc.png</image:loc>', $xml);
+        $this->assertStringContainsString('<image:loc>https://sisgesc.net/img/comercial/facebook-shopping-catalogo-produtos-meta-commerce-sigesc.png</image:loc>', $xml);
         // Non-canonical standalone alias must not duplicate /modules/... in sitemap
         $this->assertStringNotContainsString('<loc>https://sisgesc.net/whatsapp-omnicanal</loc>', $xml);
         $this->assertStringNotContainsString('<loc>https://sisgesc.net/pos-restauracao</loc>', $xml);
+        $this->assertStringNotContainsString('<loc>https://sisgesc.net/contratos</loc>', $xml);
 
         $robots = file_get_contents(public_path('robots.txt'));
         $this->assertIsString($robots);

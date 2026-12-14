@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { HeaderComponent } from '@/Components/home/Header';
 import FooterComponent from '@/Components/home/Footer';
@@ -11,6 +11,8 @@ import {
     FiArrowUpRight,
     FiCheck,
     FiChevronDown,
+    FiChevronLeft,
+    FiChevronRight,
     FiMaximize2,
     FiX,
 } from 'react-icons/fi';
@@ -23,6 +25,8 @@ import {
 
 export type ProductScreenshot = {
     key: string;
+    group?: string;
+    route_hint?: string;
     src: string;
     title: string;
     alt: string;
@@ -145,25 +149,27 @@ function BrowserWindowFrame({
     onZoom: (shot: ProductScreenshot) => void;
     priority?: boolean;
 }) {
+    const displayHost = shot.route_hint || host;
+
     return (
-        <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_22px_50px_-22px_rgba(15,23,42,0.28)]">
-            <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-100/90 px-3.5 py-2.5">
-                <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+        <figure className="m-0 w-full max-w-full min-w-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_22px_50px_-22px_rgba(15,23,42,0.28)]">
+            <div className="flex min-w-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-100/95 px-3 py-2.5 sm:px-3.5">
+                <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
                 </div>
-                <div className="mx-3 truncate rounded bg-white px-3 py-0.5 text-[11px] font-medium text-slate-500 border border-slate-200/70">
-                    {host}
+                <div className="min-w-0 flex-1 truncate rounded-md border border-slate-200/80 bg-white px-2.5 py-0.5 text-center font-mono text-[11px] font-medium text-slate-600">
+                    {displayHost}
                 </div>
                 <button
                     type="button"
                     onClick={() => onZoom(shot)}
                     aria-label={`Ampliar ecrã: ${shot.title}`}
-                    className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900"
+                    className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900"
                 >
                     <FiMaximize2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Ampliar</span>
+                    <span className="hidden sm:inline">Ampliar HD</span>
                 </button>
             </div>
             <button
@@ -175,6 +181,7 @@ function BrowserWindowFrame({
                     <img
                         src={shot.src}
                         alt={shot.alt}
+                        title={shot.title}
                         width={1440}
                         height={900}
                         decoding="async"
@@ -183,7 +190,10 @@ function BrowserWindowFrame({
                     />
                 </div>
             </button>
-        </div>
+            <figcaption className="sr-only">
+                {shot.title} — {shot.alt}. {shot.summary}
+            </figcaption>
+        </figure>
     );
 }
 
@@ -222,7 +232,34 @@ export default function ProductShowcasePage({
     const [openFaq, setOpenFaq] = useState<number | null>(0);
     const [lightboxShot, setLightboxShot] = useState<ProductScreenshot | null>(null);
 
+    const groups = useMemo(() => {
+        const distinct: Array<{ name: string; count: number; firstIndex: number }> = [];
+        const map = new Map<string, number>();
+        shots.forEach((shot, idx) => {
+            if (!shot.group) return;
+            const existingPos = map.get(shot.group);
+            if (existingPos === undefined) {
+                map.set(shot.group, distinct.length);
+                distinct.push({ name: shot.group, count: 1, firstIndex: idx });
+            } else {
+                distinct[existingPos].count += 1;
+            }
+        });
+        return distinct.length > 1 ? distinct : [];
+    }, [shots]);
+
     const activeShot = shots[activeIndex] || shots[0];
+    const activeGroup = activeShot?.group || (groups[0]?.name ?? null);
+
+    const visibleShotsWithIndex = useMemo(() => {
+        if (groups.length === 0 || !activeGroup) {
+            return shots.map((shot, globalIdx) => ({ shot, globalIdx }));
+        }
+        return shots
+            .map((shot, globalIdx) => ({ shot, globalIdx }))
+            .filter(({ shot }) => shot.group === activeGroup);
+    }, [shots, groups, activeGroup]);
+
     const heroShot = shots[0];
     const host = product.browser_host || 'sisgesc.net';
 
@@ -264,6 +301,14 @@ export default function ProductShowcasePage({
         return shots.find((s) => s.key === key) || shots[fallbackIdx % Math.max(shots.length, 1)];
     };
 
+    const goPrevShot = () => {
+        setActiveIndex((prev) => (prev - 1 + shots.length) % Math.max(shots.length, 1));
+    };
+
+    const goNextShot = () => {
+        setActiveIndex((prev) => (prev + 1) % Math.max(shots.length, 1));
+    };
+
     const cssVars = {
         '--pd-ink': product.theme?.ink || '#0f202a',
         '--pd-deep': product.theme?.deep || '#082433',
@@ -285,7 +330,7 @@ export default function ProductShowcasePage({
 
                 <main
                     id={`product-${product.slug}`}
-                    className="text-[var(--pd-ink)] antialiased"
+                    className="overflow-x-clip text-[var(--pd-ink)] antialiased"
                     style={cssVars}
                 >
                     {/* Editorial Asymmetric Split Hero */}
@@ -307,7 +352,7 @@ export default function ProductShowcasePage({
                             </nav>
 
                             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-                                <div className="lg:col-span-5">
+                                <div className="min-w-0 lg:col-span-5">
                                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--pd-accent-light)]">
                                         {product.kicker || product.sector || 'Ecossistema SIGESC Angola'}
                                     </p>
@@ -319,8 +364,16 @@ export default function ProductShowcasePage({
                                     </p>
 
                                     <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                                        <ActionButton cta={primaryCta} variant="primary" />
-                                        <ActionButton cta={secondaryCta} variant="secondary" />
+                                        <ActionButton
+                                            cta={primaryCta}
+                                            variant="primary"
+                                            productSlug={product.slug}
+                                        />
+                                        <ActionButton
+                                            cta={secondaryCta}
+                                            variant="secondary"
+                                            productSlug={product.slug}
+                                        />
                                     </div>
 
                                     {product.badge && (
@@ -330,14 +383,27 @@ export default function ProductShowcasePage({
                                     )}
                                 </div>
 
-                                <div className="lg:col-span-7">
+                                <div className="min-w-0 lg:col-span-7">
                                     {heroShot && (
-                                        <BrowserWindowFrame
-                                            shot={heroShot}
-                                            host={host}
-                                            onZoom={setLightboxShot}
-                                            priority
-                                        />
+                                        <>
+                                            <BrowserWindowFrame
+                                                shot={heroShot}
+                                                host={host}
+                                                onZoom={setLightboxShot}
+                                                priority
+                                            />
+                                            {shots.length > 1 && (
+                                                <div className="mt-3 flex items-center justify-between text-xs text-white/70">
+                                                    <span className="truncate pr-3">{heroShot.title}</span>
+                                                    <a
+                                                        href="#ecras-reais"
+                                                        className="shrink-0 font-semibold text-[var(--pd-accent-light)] hover:underline"
+                                                    >
+                                                        Explorar {shots.length} ecrãs reais ↓
+                                                    </a>
+                                                </div>
+                                            )}
+                                        </>
                                     )}
                                 </div>
                             </div>
@@ -359,68 +425,164 @@ export default function ProductShowcasePage({
                         </div>
                     </section>
 
-                    {/* Interactive Real Screenshots Theatre */}
+                    {/* Modern Strategic Interactive Screenshots Studio */}
                     {shots.length > 1 && (
                         <section
                             id="ecras-reais"
                             className="border-b border-slate-200/80 bg-[var(--pd-mist)] py-16 sm:py-24"
                         >
                             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                                <div className="max-w-3xl">
-                                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--pd-accent)]">
-                                        Interface real em operação
-                                    </p>
-                                    <h2 className="mt-2 font-serif text-3xl font-semibold tracking-[-0.015em] text-[var(--pd-ink)] sm:text-4xl">
-                                        Explore os ecrãs reais do {product.name}
-                                    </h2>
-                                    <p className="mt-3 text-base text-slate-600 sm:text-lg">
-                                        Capturas diretas do sistema com dados demonstrativos de Angola. Selecione cada área para inspecionar o fluxo ou clique na imagem para ampliar em alta definição.
-                                    </p>
+                                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+                                    <div className="max-w-3xl">
+                                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--pd-accent)]">
+                                            Interface real em produção
+                                        </p>
+                                        <h2 className="mt-2 font-serif text-3xl font-semibold tracking-[-0.015em] text-[var(--pd-ink)] sm:text-4xl">
+                                            Tour estratégico pelos ecrãs do {product.name}
+                                        </h2>
+                                        <p className="mt-3 text-base text-slate-600 sm:text-lg">
+                                            Navegue pelas áreas funcionais abaixo para inspecionar cada interface real em operação ou clique no ecrã para ampliar em alta resolução (1440×900).
+                                        </p>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 self-start lg:self-auto">
+                                        <button
+                                            type="button"
+                                            onClick={goPrevShot}
+                                            aria-label="Ecrã anterior"
+                                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:border-slate-400 hover:text-slate-950"
+                                        >
+                                            <FiChevronLeft className="h-4 w-4" />
+                                        </button>
+                                        <span className="px-2 text-xs font-semibold text-slate-600">
+                                            {activeIndex + 1} / {shots.length}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={goNextShot}
+                                            aria-label="Próximo ecrã"
+                                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:border-slate-400 hover:text-slate-950"
+                                        >
+                                            <FiChevronRight className="h-4 w-4" />
+                                        </button>
+                                    </div>
                                 </div>
 
-                                <div className="mt-8 flex flex-wrap gap-2">
-                                    {shots.map((shot, idx) => {
-                                        const isActive = idx === activeIndex;
-                                        return (
-                                            <button
-                                                key={shot.key}
-                                                id={`tab-shot-${shot.key}`}
-                                                type="button"
-                                                onClick={() => setActiveIndex(idx)}
-                                                className={`rounded-md px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                                                    isActive
-                                                        ? 'bg-[var(--pd-deep)] text-white shadow-sm'
-                                                        : 'border border-slate-300/80 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-950'
-                                                }`}
-                                            >
-                                                {shot.title}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-
-                                {activeShot && (
-                                    <div className="mt-7">
-                                        <BrowserWindowFrame
-                                            shot={activeShot}
-                                            host={host}
-                                            onZoom={setLightboxShot}
-                                        />
-                                        <div className="mt-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                                            <div>
-                                                <h3 className="text-base font-semibold text-[var(--pd-ink)]">
-                                                    {activeShot.title}
-                                                </h3>
-                                                <p className="text-sm text-slate-600">
-                                                    {activeShot.summary}
-                                                </p>
-                                            </div>
-                                            <span className="text-xs font-medium text-slate-500">
-                                                Ecrã {activeIndex + 1} de {shots.length}
-                                            </span>
-                                        </div>
+                                {/* Optional Strategic Domain Group Filter Pills */}
+                                {groups.length > 0 && (
+                                    <div
+                                        role="tablist"
+                                        aria-label="Áreas funcionais"
+                                        className="mt-8 flex flex-wrap gap-2 border-b border-slate-200/90 pb-5"
+                                    >
+                                        {groups.map((grp) => {
+                                            const isGrpActive = grp.name === activeGroup;
+                                            return (
+                                                <button
+                                                    key={grp.name}
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={isGrpActive}
+                                                    onClick={() => setActiveIndex(grp.firstIndex)}
+                                                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                                                        isGrpActive
+                                                            ? 'bg-[var(--pd-deep)] text-white shadow-sm'
+                                                            : 'border border-slate-300/90 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-950'
+                                                    }`}
+                                                >
+                                                    <span>{grp.name}</span>
+                                                    <span
+                                                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                                                            isGrpActive
+                                                                ? 'bg-white/20 text-white'
+                                                                : 'bg-slate-100 text-slate-600'
+                                                        }`}
+                                                    >
+                                                        {grp.count}
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
                                     </div>
                                 )}
+
+                                {/* Split Master-Detail Interactive Studio */}
+                                <div className="mt-8 grid items-start gap-7 lg:grid-cols-12 lg:gap-9">
+                                    <div className="min-w-0 space-y-2.5 lg:col-span-4">
+                                        {visibleShotsWithIndex.map(({ shot, globalIdx }, localIdx) => {
+                                            const isActive = globalIdx === activeIndex;
+                                            return (
+                                                <button
+                                                    key={shot.key}
+                                                    id={`tab-shot-${shot.key}`}
+                                                    type="button"
+                                                    onClick={() => setActiveIndex(globalIdx)}
+                                                    className={`w-full rounded-xl border p-4 text-left transition ${
+                                                        isActive
+                                                            ? 'border-[var(--pd-accent)] bg-white shadow-md ring-1 ring-[var(--pd-accent)]/25'
+                                                            : 'border-slate-200/90 bg-white/75 hover:border-slate-300 hover:bg-white'
+                                                    }`}
+                                                >
+                                                    <div className="flex items-start gap-3">
+                                                        <span
+                                                            className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-bold ${
+                                                                isActive
+                                                                    ? 'bg-[var(--pd-accent)] text-white'
+                                                                    : 'bg-slate-100 text-slate-500'
+                                                            }`}
+                                                        >
+                                                            {String(localIdx + 1).padStart(2, '0')}
+                                                        </span>
+                                                        <div className="min-w-0 flex-1">
+                                                            <p
+                                                                className={`text-sm font-semibold leading-snug ${
+                                                                    isActive
+                                                                        ? 'text-[var(--pd-ink)]'
+                                                                        : 'text-slate-700'
+                                                                }`}
+                                                            >
+                                                                {shot.title}
+                                                            </p>
+                                                            {isActive && (
+                                                                <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                                                    {shot.summary}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {activeShot && (
+                                        <div className="min-w-0 lg:col-span-8">
+                                            <BrowserWindowFrame
+                                                shot={activeShot}
+                                                host={host}
+                                                onZoom={setLightboxShot}
+                                            />
+                                            <div className="mt-4 flex flex-col justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-3 sm:flex-row sm:items-center">
+                                                <div className="min-w-0">
+                                                    <h3 className="text-sm font-semibold text-[var(--pd-ink)] sm:text-base">
+                                                        {activeShot.title}
+                                                    </h3>
+                                                    <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
+                                                        {activeShot.summary}
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setLightboxShot(activeShot)}
+                                                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+                                                >
+                                                    <FiMaximize2 className="h-3.5 w-3.5" />
+                                                    <span>Ver em ecrã inteiro</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </section>
                     )}
@@ -451,7 +613,7 @@ export default function ProductShowcasePage({
                                                 className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
                                             >
                                                 <div
-                                                    className={`lg:col-span-5 ${
+                                                    className={`min-w-0 lg:col-span-5 ${
                                                         reverse ? 'lg:order-2' : ''
                                                     }`}
                                                 >
@@ -466,13 +628,13 @@ export default function ProductShowcasePage({
                                                     </p>
                                                     {shot && (
                                                         <p className="mt-4 border-t border-slate-200 pt-3 text-xs font-medium text-slate-500">
-                                                            Ecrã em destaque: <strong className="text-slate-700">{shot.title}</strong>
+                                                            Ecrã correspondente: <strong className="text-slate-700">{shot.title}</strong>
                                                         </p>
                                                     )}
                                                 </div>
 
                                                 <div
-                                                    className={`lg:col-span-7 ${
+                                                    className={`min-w-0 lg:col-span-7 ${
                                                         reverse ? 'lg:order-1' : ''
                                                     }`}
                                                 >
@@ -637,7 +799,7 @@ export default function ProductShowcasePage({
                                             <div className="aspect-[16/10] w-full overflow-hidden border-b border-slate-100 bg-slate-100">
                                                 <img
                                                     src={sib.image}
-                                                    alt={sib.name}
+                                                    alt={`SIGESC — ${sib.name}: ${sib.tagline}`}
                                                     width={1440}
                                                     height={900}
                                                     decoding="async"
@@ -746,6 +908,9 @@ export default function ProductShowcasePage({
                                 <img
                                     src={lightboxShot.src}
                                     alt={lightboxShot.alt}
+                                    title={lightboxShot.title}
+                                    width={1440}
+                                    height={900}
                                     className="mx-auto h-auto max-w-full rounded border border-slate-200"
                                 />
                             </div>

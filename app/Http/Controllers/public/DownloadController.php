@@ -167,6 +167,7 @@ class DownloadController extends Controller
                 'title' => 'Obrigado pelo download | SIGESC',
                 'description' => 'Obrigado por descarregar o SIGESC. Siga as instruções de instalação para começar.',
                 'path' => '/downloads/thanks',
+                'robots' => 'noindex,nofollow',
             ]);
 
             return $this->renderPublicPage($request, 'downloads/thanks', [

@@ -12,6 +12,17 @@
         @endif
         <changefreq>{{ $url['changefreq'] }}</changefreq>
         <priority>{{ $url['priority'] }}</priority>
+        @foreach (($url['images'] ?? []) as $img)
+        <image:image>
+            <image:loc>{{ $img['loc'] }}</image:loc>
+            @if (!empty($img['title']))
+            <image:title>{{ $img['title'] }}</image:title>
+            @endif
+            @if (!empty($img['caption']))
+            <image:caption>{{ $img['caption'] }}</image:caption>
+            @endif
+        </image:image>
+        @endforeach
     </url>
 @endforeach
 @php

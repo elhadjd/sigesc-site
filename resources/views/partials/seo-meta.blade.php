@@ -7,9 +7,11 @@
     @php
         $seoTitle = $seo['title'] ?? 'SIGESC';
         $seoDescription = $seo['description'] ?? '';
+        $seoRobots = (string) ($seo['robots'] ?? 'index,follow');
+        $isNoIndex = str_contains(strtolower($seoRobots), 'noindex');
         $seoCanonical = $seo['canonical'] ?? ($siteBase.'/'.ltrim(request()->path(), '/'));
         $seoCanonical = rtrim($seoCanonical, '/') ?: $siteBase;
-        $rawImage = $seo['og_image'] ?? config('sigesc.social_og_image', $siteBase.'/img/comercial/dashboard.png');
+        $rawImage = $seo['og_image'] ?? config('sigesc.social_og_image', $siteBase.'/img/comercial/software-faturacao-gestao-comercial-sigesc-painel-angola.png');
         $seoImage = \Illuminate\Support\Str::startsWith((string) $rawImage, ['http://', 'https://'])
             ? $rawImage
             : $siteBase.'/'.ltrim((string) $rawImage, '/');
@@ -19,11 +21,18 @@
     @if (!empty($seo['keywords']))
         <meta name="keywords" content="{{ $seo['keywords'] }}">
     @endif
-    <meta name="robots" content="{{ $seo['robots'] ?? 'index,follow' }}">
-    <link rel="canonical" href="{{ $seoCanonical }}">
-    <link rel="alternate" hreflang="pt-AO" href="{{ $seoCanonical }}">
-    <link rel="alternate" hreflang="pt" href="{{ $seoCanonical }}">
-    <link rel="alternate" hreflang="x-default" href="{{ $seoCanonical }}">
+    <meta name="robots" content="{{ $seoRobots }}">
+    @if (!$isNoIndex)
+        <link rel="canonical" href="{{ $seoCanonical }}">
+        <link rel="alternate" hreflang="pt-AO" href="{{ $seoCanonical }}">
+        <link rel="alternate" hreflang="pt" href="{{ $seoCanonical }}">
+        <link rel="alternate" hreflang="x-default" href="{{ $seoCanonical }}">
+    @endif
+    @foreach ($seo['pagination_links'] ?? [] as $pageLink)
+        @if (!empty($pageLink['rel']) && !empty($pageLink['href']))
+            <link rel="{{ $pageLink['rel'] }}" href="{{ $pageLink['href'] }}">
+        @endif
+    @endforeach
 
     <meta property="og:site_name" content="{{ $seo['site_name'] ?? 'SIGESC' }}">
     <meta property="og:type" content="{{ $seo['og_type'] ?? 'website' }}">
@@ -71,19 +80,23 @@
 @else
     @php
         $fallbackCert = config('sigesc.agt_certification.number', 'FE/323/AGT/2026');
-        $fallbackImg = config('sigesc.social_og_image', $siteBase.'/img/comercial/dashboard.png');
+        $fallbackImg = config('sigesc.social_og_image', $siteBase.'/img/comercial/software-faturacao-gestao-comercial-sigesc-painel-angola.png');
+        $fallbackPath = trim(request()->path(), '/');
+        $fallbackCanonical = $fallbackPath === '' ? $siteBase : $siteBase.'/'.$fallbackPath;
     @endphp
     <meta name="keywords"
         content="SIGESC, software certificado AGT {{ $fallbackCert }}, faturação eletrónica Angola, software de gestão comercial Angola, ERP Angola, PDV, controlo de stock, SAF-T AO" />
-    <meta name="robots" content="index,follow" />
+    <meta name="robots" content="{{ $fallbackPath === '' ? 'index,follow' : 'noindex,nofollow' }}" />
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SIGESC">
     <meta property="og:locale" content="pt_AO">
-    <link rel="canonical" href="{{ $siteBase }}" />
-    <link rel="alternate" hreflang="pt-AO" href="{{ $siteBase }}" />
-    <link rel="alternate" hreflang="pt" href="{{ $siteBase }}" />
-    <link rel="alternate" hreflang="x-default" href="{{ $siteBase }}" />
-    <meta property="og:url" content="{{ $siteBase }}">
+    @if ($fallbackPath === '')
+        <link rel="canonical" href="{{ $fallbackCanonical }}" />
+        <link rel="alternate" hreflang="pt-AO" href="{{ $fallbackCanonical }}" />
+        <link rel="alternate" hreflang="pt" href="{{ $fallbackCanonical }}" />
+        <link rel="alternate" hreflang="x-default" href="{{ $fallbackCanonical }}" />
+    @endif
+    <meta property="og:url" content="{{ $fallbackCanonical }}">
     <meta property="og:title" content="SIGESC — Software de Faturação Certificado AGT {{ $fallbackCert }} em Angola" />
     <meta property="og:image" content="{{ $fallbackImg }}" />
     <meta name="twitter:card" content="summary_large_image" />

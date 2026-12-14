@@ -45,7 +45,7 @@ return [
 
     'favicon_url' => rtrim(env('SIGESC_ADMIN_URL', 'https://admin.sisgesc.net'), '/').'/favicon.ico',
 
-    'social_og_image' => rtrim(env('SIGESC_SITE_URL', 'https://sisgesc.net'), '/').'/img/comercial/dashboard.png',
+    'social_og_image' => rtrim(env('SIGESC_SITE_URL', 'https://sisgesc.net'), '/').'/img/comercial/software-faturacao-gestao-comercial-sigesc-painel-angola.png',
 
     /*
     |--------------------------------------------------------------------------

@@ -12,6 +12,7 @@ export type SeoPayload = {
     twitter_card?: string;
     agt_certification_number?: string;
     geo_links?: Array<{ rel?: string; href?: string; type?: string; title?: string }>;
+    pagination_links?: Array<{ rel?: string; href?: string }>;
     json_ld?: Array<Record<string, unknown>>;
     article?: {
         published_time?: string;
@@ -35,6 +36,7 @@ type Props = {
 export default function SeoHead({ seo, fallbackTitle, fallbackDescription }: Props) {
     const title = seo?.title || fallbackTitle || 'SIGESC';
     const description = seo?.description || fallbackDescription || '';
+    const isNoIndex = Boolean(seo?.robots && seo.robots.toLowerCase().includes('noindex'));
 
     return (
         <Helmet>
@@ -42,10 +44,13 @@ export default function SeoHead({ seo, fallbackTitle, fallbackDescription }: Pro
             {description && <meta name="description" content={description} />}
             {seo?.keywords && <meta name="keywords" content={seo.keywords} />}
             {seo?.robots && <meta name="robots" content={seo.robots} />}
-            {seo?.canonical && <link rel="canonical" href={seo.canonical} />}
-            {seo?.canonical && <link rel="alternate" hrefLang="pt-AO" href={seo.canonical} />}
-            {seo?.canonical && <link rel="alternate" hrefLang="pt" href={seo.canonical} />}
-            {seo?.canonical && <link rel="alternate" hrefLang="x-default" href={seo.canonical} />}
+            {!isNoIndex && seo?.canonical && <link rel="canonical" href={seo.canonical} />}
+            {!isNoIndex && seo?.canonical && <link rel="alternate" hrefLang="pt-AO" href={seo.canonical} />}
+            {!isNoIndex && seo?.canonical && <link rel="alternate" hrefLang="pt" href={seo.canonical} />}
+            {!isNoIndex && seo?.canonical && <link rel="alternate" hrefLang="x-default" href={seo.canonical} />}
+            {(seo?.pagination_links || []).map((link) => (
+                link.rel && link.href ? <link key={`page-${link.rel}-${link.href}`} rel={link.rel} href={link.href} /> : null
+            ))}
             <meta property="og:site_name" content="SIGESC" />
             <meta property="og:locale" content="pt_AO" />
             <meta property="og:title" content={title} />

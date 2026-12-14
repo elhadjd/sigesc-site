@@ -137,6 +137,10 @@ Route::controller(modules::class)->group(function () {
     Route::get('faturacao-eletronica-agt', 'index')->defaults('module', 'faturacao-eletronica-agt')->name('feature.agt-fe');
     Route::get('inteligencia-artificial', 'index')->defaults('module', 'inteligencia-artificial')->name('feature.ia');
     Route::get('whatsapp-omnicanal', 'index')->defaults('module', 'whatsapp-e-omnicanal')->name('feature.whatsapp');
+    Route::get('sigesc-ai-marketing', 'index')->defaults('module', 'marketing')->name('feature.ai-marketing');
+    Route::get('telefonia', 'index')->defaults('module', 'chamadas-e-conferencias')->name('feature.telefonia');
+    Route::get('contratos', 'index')->defaults('module', 'contratos')->name('feature.contratos');
+    Route::get('relatorios', 'index')->defaults('module', 'relatorios')->name('feature.relatorios');
     Route::get('pos-restauracao', 'index')->defaults('module', 'restaurantes')->name('feature.restaurantes');
     Route::get('faturas-parceladas', 'index')->defaults('module', 'faturas-parceladas-e-subscricoes')->name('feature.parcelas');
 });
