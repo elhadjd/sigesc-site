@@ -18,6 +18,7 @@ import { buildContextualWhatsAppUrl } from '@/services/analytics';
 import { SIGESC_AGT_CERT_NUMBER } from '@/services/public/domains';
 import { User } from '@/types';
 
+
 const POS_HARDWARE_CATEGORIES = [
     {
         icon: <FiPrinter className="h-6 w-6" />,
